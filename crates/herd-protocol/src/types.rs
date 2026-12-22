@@ -540,6 +540,11 @@ pub struct WireSession {
     /// answered about it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub judged: Option<WireJudged>,
+    /// For a live agent herd did not start: the roles `session.adopt` may give it, those of
+    /// `planner`, `worker` and `desk` its harness manifest lists (wire.md section 8).
+    /// `sessions.list` only; left out for every other row.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub adopt_roles: Option<Vec<String>>,
 }
 
 /// The judge's latest answer about a session (wire.md section 7, "Shapes"), as its

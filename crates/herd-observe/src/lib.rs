@@ -243,6 +243,15 @@ impl ObserverHandle {
             .iter()
             .any(|a| a.pane_id == pane_id && harness_of(&map, a) == harness)
     }
+    /// The agent the last poll lists on `terminal`, with the harness its kind maps to
+    /// (`unknown` for an agent without a kind).
+    pub fn agent_on(&self, terminal: &str) -> Option<(AgentInfo, String)> {
+        let map = lock(&self.inner.harness_of_kind).clone();
+        self.agents()
+            .iter()
+            .find(|a| a.terminal_id == terminal)
+            .map(|a| (a.clone(), harness_of(&map, a)))
+    }
     /// Stops the loop and waits for it.
     pub async fn stop(self) {
         let _ = self.inner.stop.send(true);

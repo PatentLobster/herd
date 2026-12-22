@@ -604,7 +604,6 @@ const SCHEMA_METHODS_WITHOUT_A_TYPED_CALL: &[&str] = &[
     "agent.explain",
     "agent.focus",
     "agent.read",
-    "agent.rename",
     "agent.send_keys",
     "agent.view.clear",
     "agent.view.set",
@@ -766,6 +765,7 @@ fn smallest_params(method: Method) -> Value {
         Method::AgentGet => json!({ "target": "target-x" }),
         Method::AgentStart => json!({ "name": "name-x", "kind": "kind-x", "pane_id": "pane_id-x" }),
         Method::AgentPrompt => json!({ "target": "target-x", "text": "text-x" }),
+        Method::AgentRename => json!({ "target": "target-x" }),
         Method::PaneGet
         | Method::PaneClose
         | Method::PaneFocus
@@ -908,6 +908,11 @@ const RESULT_HERDR_ANSWERS_WITH: &[(&str, &str, &str)] = &[
         "agent.prompt",
         "agent_prompted",
         "src/app/api/agents.rs:110",
+    ),
+    (
+        "agent.rename",
+        "agent_info",
+        "not read in herdr's source: as tab.rename and pane.rename answer with the renamed thing",
     ),
     ("pane.list", "pane_list", "src/app/api/panes.rs:144"),
     ("pane.get", "pane_info", "src/app/api/panes.rs:166"),
@@ -2145,6 +2150,14 @@ async fn the_fake_server_speaks_schema_valid_json() {
                 until: vec![AgentStatus::Done],
                 timeout_ms: Some(5000),
             }),
+        },
+    )
+    .await;
+    rec.call(
+        Method::AgentRename,
+        &AgentRenameParams {
+            target: "w1:p1".into(),
+            name: Some("worker-2".into()),
         },
     )
     .await;

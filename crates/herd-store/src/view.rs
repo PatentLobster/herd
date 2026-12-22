@@ -412,6 +412,106 @@ impl View<'_> {
         schema::session_live_by_pane(self.conn, pane_id)
     }
 
+    /// Whether `session.adopt` may give the row `id` what `a` says (wire.md section 8): the
+    /// row and its plan id as the adoption would set it. The row has no role and is `live`
+    /// and bound; a planner's plan exists and has no starting or live planner; a worker's item
+    /// exists, is not `done` or `closed` and has no starting or live worker; a desk is the
+    /// only starting or live desk (a restored one does not count, as for `herd desk`).
+    ///
+    /// `not_found` for the row, the plan or the item. `precondition`: `state` for a row that
+    /// has a role or is not live and bound, or an item that is `done` or `closed`; `in_use`
+    /// for the planner, worker or desk there is already. `rule` for any other role.
+    pub fn adoption_check(&self, id: &str, a: &Adoption) -> Result<(Session, Option<String>)> {
+        let s = self.need_session(id)?;
+        if s.role.is_some() {
+            return Err(Error::precondition(
+                "state",
+                format!("session {id} is herd's already: there is nothing to adopt"),
+            ));
+        }
+        if s.state != SessionState::Live || s.terminal_id.is_none() || s.pane_id.is_none() {
+            return Err(Error::precondition(
+                "state",
+                format!(
+                    "session {id} is {} and not bound: only a live agent is adopted",
+                    s.state
+                ),
+            ));
+        }
+        let active = |x: &Session| matches!(x.state, SessionState::Starting | SessionState::Live);
+        let plan_id = match a.role {
+            Role::Planner => {
+                let plan = a.plan.as_deref().unwrap_or_default();
+                let p = self
+                    .plan(plan)?
+                    .ok_or_else(|| Error::not_found("plan", plan))?;
+                if let Some(ps) = p.planner_session_id.as_deref() {
+                    if self.session(ps)?.is_some_and(|x| active(&x)) {
+                        return Err(Error::precondition(
+                            "in_use",
+                            format!(
+                                "plan {plan} has planner session {ps}: close it first, then \
+                                 adopt this one"
+                            ),
+                        ));
+                    }
+                }
+                Some(p.id)
+            }
+            Role::Worker => {
+                let item = a.item.as_deref().unwrap_or_default();
+                let i = self.need_item(item)?;
+                if matches!(i.state, ItemState::Done | ItemState::Closed) {
+                    return Err(Error::precondition(
+                        "state",
+                        format!(
+                            "item {item} is {}: there is no work to adopt it for",
+                            i.state
+                        ),
+                    ));
+                }
+                let worker = Role::Worker.as_str();
+                let filter = SessionFilter {
+                    item: Some(item.to_string()),
+                    ..SessionFilter::default()
+                };
+                if let Some(w) = self
+                    .sessions(&filter)?
+                    .into_iter()
+                    .find(|x| x.role.as_deref() == Some(worker) && active(x))
+                {
+                    return Err(Error::precondition(
+                        "in_use",
+                        format!("item {item} has worker session {} ({})", w.id, w.state),
+                    ));
+                }
+                Some(i.plan_id)
+            }
+            Role::Desk => {
+                let desk = Role::Desk.as_str();
+                for x in self.sessions(&SessionFilter {
+                    states: vec![SessionState::Starting, SessionState::Live],
+                    ..SessionFilter::default()
+                })? {
+                    let restored = x.terminal_id.is_some() && !self.bound_by_herd(&x.id)?;
+                    if x.role.as_deref() == Some(desk) && !restored {
+                        return Err(Error::precondition(
+                            "in_use",
+                            format!("desk session {} is {}: there is one desk", x.id, x.state),
+                        ));
+                    }
+                }
+                None
+            }
+            other => {
+                return Err(Error::rule(format!(
+                    "an adopted session is a planner, a worker or a desk, not a {other}"
+                )))
+            }
+        };
+        Ok((s, plan_id))
+    }
+
     /// Whether the session's current binding is one herd made for an agent it started: the
     /// row has a role (herd started it; an unmanaged row has none), and its newest
     /// `session.bound` event exists and is not `restored`. A restored binding (data.md

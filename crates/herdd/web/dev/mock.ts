@@ -113,7 +113,11 @@ const CLASS: Record<string, string> = {
   "policy.pause": "tighten", "grant.revoke": "tighten", "grant.create": "loosen", "policy.resume": "loosen", ack: "loosen",
   "lit.force": "tighten", "lit.clear": "loosen", "lane.switch": "loosen", "lane.skip": "tighten",
   "session.take_over": "tighten", "session.hand_back": "loosen", "session.guard": "loosen", "supervisor.mode": "loosen",
+  "session.adopt": "loosen",
 };
+/** The roles session.adopt may give an agent of each harness: those among planner, worker and
+ * desk its manifest lists (harness.md). */
+const ADOPT_ROLES: Record<string, string[]> = { claude: ["planner", "worker", "desk"], codex: ["worker"], cursor: ["worker"], pi: ["worker"] };
 /** The statuses a command ends in. */
 const ENDED = new Set(["done", "failed", "refused", "unknown", "dismissed", "expired", "observed"]);
 /** The kinds that type into a session's pane: refused `held` while the owner holds it. */
@@ -394,7 +398,9 @@ export function createMock(opts: MockOptions = {}) {
     if (s.last_turn_at) o.last_turn_at = s.last_turn_at;
     // herdd's act check for the owner's pane.focus: every live row, herd's own or not.
     if (s.state === "live") o.focusable = st.herdr === "connected";
-    const un = { ...s.unavailable };
+    const un: Record<string, string> = { ...s.unavailable };
+    // A live agent herd did not start: the roles it may be adopted as.
+    if (s.state === "live" && s.role == null && !s.restored) o.adopt_roles = [...(ADOPT_ROLES[s.harness] || [])];
     if (Object.keys(un).length) o.unavailable = un;
     if (s.guard) o.guard = guardWire(s);
     if (s.judged) o.judged = clone(s.judged);
@@ -1076,6 +1082,7 @@ export function createMock(opts: MockOptions = {}) {
     if (kind === "lane.skip") return laneSkipSubmit(caller, id, cls, params);
     if (kind === "session.take_over" || kind === "session.hand_back" || kind === "session.guard") return guardSubmit(caller, id, kind, cls, params);
     if (kind === "supervisor.mode") return supervisorSubmit(caller, id, cls, params);
+    if (kind === "session.adopt") return adoptSubmit(caller, id, cls, params);
     if (kind === "item.close") return itemCloseSubmit(caller, id, cls, params);
     if (caller.kind !== "owner" || caller.channel !== "web") return submitAs(caller, id, kind, cls, params);
     if (PARITY_KINDS.has(kind)) return paritySubmit(id, kind, cls, params, p.dry_run === true);
@@ -1748,6 +1755,115 @@ export function createMock(opts: MockOptions = {}) {
     emit("notice.raised", { ...SUP, subject, ts, payload: { kind: "supervisor", decision, text: "herd's supervisor: " + text, ...(command ? { command } : {}) } });
   }
 
+  /** session.adopt (wire.md section 8): gives an agent herd did not start a role, in place.
+   * The owner on the web runs it at once; a shell's waits for the owner, who confirms it;
+   * anyone else is refused. herdd checks again when the owner approves. */
+  function adoptSubmit(caller: Caller, id: string, cls: string, params: Json): Json {
+    const owner = caller.kind === "owner" && caller.channel === "web";
+    if (!owner && caller.kind !== "local") throw E("refused", "only the owner adopts an agent: in the web app, or with herd from a shell", { reason: "not_allowed" });
+    const hasS = params.session != null, hasP = params.pane != null;
+    if (hasS && hasP) throw E("bad_request", "session.adopt: give session or pane, not both", { param: "pane" });
+    if (!hasS && !hasP) throw E("bad_request", "session.adopt: give session or pane", { param: "session" });
+    if (!["planner", "worker", "desk"].includes(params.role)) throw E("bad_request", "session.adopt: role is planner, worker or desk", { param: "role" });
+    if (params.role === "planner" && (typeof params.plan !== "string" || !params.plan.trim())) throw E("bad_request", "session.adopt: a planner needs plan", { param: "plan" });
+    if (params.role === "worker" && (typeof params.item !== "string" || !/^[^/\s]+\/[^/\s]+$/.test(params.item))) throw E("bad_request", "session.adopt: a worker needs item, as plan/key", { param: "item" });
+    const s = adoptRow(params);
+    const stored: Json = { ...params, session: s.id };
+    delete stored.pane;
+    adoptCheck(s, stored);
+    const who = owner ? OWNER : { actor: { kind: caller.kind, id: "" }, channel: caller.channel };
+    const t = Date.now();
+    const c: Cmd = { id, kind: "session.adopt", class: cls, params: stored, ...who, cause: null, status: "done", level: null, reason: null, rendered: null, created_at: iso(t), expires_at: null, result: null };
+    st.commands.set(id, c);
+    if (!owner) {
+      c.status = "suggested"; c.reason = "the owner confirms in the web app"; c.expires_at = iso(t + 600000);
+      cmdEvent("cmd.decided", c, who);
+      return { command: wireCommand(c) };
+    }
+    cmdEvent("cmd.decided", c, who);
+    adoptRun(c, s);
+    return { command: wireCommand(c) };
+  }
+  /** The row session.adopt names: by id, or the live row in the pane. */
+  function adoptRow(p: Json): Sess {
+    if (p.session != null) {
+      const s = st.sessions.get(String(p.session));
+      if (!s) throw E("not_found", `no session ${p.session}`, { session: String(p.session) });
+      return s;
+    }
+    const s = [...st.sessions.values()].find(x => x.pane === p.pane && x.state === "live");
+    if (!s) throw E("not_found", `no agent runs in pane ${p.pane}`, { pane: String(p.pane) });
+    return s;
+  }
+  /** herdd's checks of an adoption, at submit and again at approval. */
+  function adoptCheck(s: Sess, p: Json) {
+    const nm = s.name || s.id;
+    if (s.role) throw E("precondition", `${nm} is herd's ${s.role} already`, { reason: "state" });
+    if (s.state !== "live" || !s.pane) throw E("precondition", `${nm} is ${s.state}, not live in a pane`, { reason: "state" });
+    if (!(ADOPT_ROLES[s.harness] || []).includes(p.role)) throw E("refused", `a ${s.harness} agent cannot be herd's ${p.role}: its manifest does not list the role`, { reason: "not_allowed" });
+    const liveRow = (x: Sess) => x.state === "starting" || x.state === "live";
+    if (p.role === "planner") {
+      const plan = st.plans.find(x => x.id === p.plan);
+      if (!plan) throw E("not_found", `no plan ${p.plan}`, { plan: p.plan });
+      const cur = plan.planner ? st.sessions.get(plan.planner) : undefined;
+      if (cur && liveRow(cur)) throw E("precondition", `plan ${plan.id} has a live planner, ${cur.name || cur.id}`, { reason: "in_use" });
+    }
+    if (p.role === "worker") {
+      const i = st.items.get(p.item);
+      if (!i) throw E("not_found", `no item ${p.item}`, { item: p.item });
+      if (i.state === "done" || i.state === "closed") throw E("precondition", `item ${i.id} is ${i.state}`, { reason: "state" });
+      if (workerOf(i.id)) throw E("precondition", `item ${i.id} has a live worker`, { reason: "in_use" });
+      const lane = itemLane(i);
+      if (lane.light === "dim" || lane.light === "dark") throw E("precondition", `item ${i.id} is in lane ${lane.name}, ${lane.light}: its worker starts in its sandbox, so herd starts a new one`, { reason: "sandbox" }, `herd spawn ${i.id}`);
+    }
+    if (p.role === "desk") {
+      const desk = [...st.sessions.values()].find(x => x.role === "desk" && liveRow(x) && !x.restored);
+      if (desk) throw E("precondition", `the desk is live already: ${desk.name || desk.id}`, { reason: "in_use" });
+    }
+  }
+  /** The name a start gives the role (harness.md section 2), past the names live agents hold:
+   * what herdr renames an agent it lists without a name to, when herd adopts it. */
+  function roleName(role: string, plan: string | null, item: string | null): string {
+    const raw = role === "planner" ? `${plan}-plan` : role === "worker" ? `${plan}-${String(item).split("/")[1]}` : "desk";
+    let base = raw.toLowerCase().replace(/[^a-z0-9_-]/g, "-");
+    if (!/^[a-z]/.test(base)) base = "h" + base;
+    const held = new Set([...st.sessions.values()].filter(x => x.state === "live" && x.name).map(x => x.name));
+    let name = base.slice(0, 32);
+    for (let n = 2; held.has(name); n++) name = base.slice(0, 32 - `-${n}`.length) + `-${n}`;
+    return name;
+  }
+  /** What an adoption does: an unnamed agent gets the role's name, the row its role, the plan
+   * its planner or the item its worker, a notice unless the owner did it on the web, and herd
+   * types the contract line as the owner's pane.reply once the pane rests. */
+  function adoptRun(c: Cmd, s: Sess) {
+    const p = c.params;
+    const role = String(p.role);
+    const item: string | null = role === "worker" ? String(p.item) : null;
+    const plan: string | null = role === "planner" ? String(p.plan) : item ? st.items.get(item)!.plan : null;
+    if (!s.name) s.name = roleName(role, plan, item);
+    s.role = role; s.plan = plan; s.item = item;
+    s.contract_via = "first_prompt"; s.perm = null; s.restored = false;
+    const subject: Json = { session: s.id };
+    if (plan) subject.plan = plan;
+    if (item) subject.item = item;
+    if (role === "planner") {
+      st.plans.find(x => x.id === plan)!.planner = s.id;
+      emit("plan.registered", { ...OWNER, cause: c.id, subject: { plan }, payload: { planner: s.id } });
+    }
+    if (item) {
+      const i = st.items.get(item)!;
+      if (i.state === "todo") {
+        i.state = "running"; i.updated_at = now();
+        emit("item.state", { ...OWNER, cause: c.id, subject, payload: { from: "todo", to: "running", why: "worker live" } });
+      }
+    }
+    emit("session.adopted", { ...OWNER, cause: c.id, subject, payload: { role, name: s.name, pane: s.pane, ...(plan ? { plan } : {}), ...(item ? { item } : {}) } });
+    if (!(c.actor.kind === "owner" && c.channel === "web")) emit("notice.raised", { ...OWNER, cause: c.id, subject, payload: { kind: "loosened", text: `herd adopted ${s.name || s.id} (${s.id}) as a ${role}: herd acts on it now` } });
+    const reply = "c_" + ulid(Date.now(), rand);
+    c.result = { session: s.id, role, name: s.name, plan, item, reply };
+    submit({ id: reply, kind: "pane.reply", params: { session: s.id, text: "Run `herd contract` and follow it." } });
+  }
+
   function submitAs(caller: Caller, id: string, kind: string, cls: string, params: Json): Json {
     if (kind === "ack") throw E("owner_required", "only the owner on the web channel acknowledges profile files");
     if (kind !== "policy.pause" && kind !== "policy.resume") throw E("unsupported", `the mock takes only policy.pause and policy.resume from a ${caller.kind} caller`, { kind });
@@ -1816,6 +1932,16 @@ export function createMock(opts: MockOptions = {}) {
       if (c.kind === "session.hand_back") handBack(c, s); else setGuard(c, s, OWNER);
       cmdEvent("cmd.finished", c, OWNER);
       emit("notice.raised", { ...OWNER, cause: c.id, payload: { kind: "loosened", text: c.kind === "session.hand_back" ? `session ${s.id} was handed back: herd acts on it again` : `session ${s.id} is free: herd acts on it at its levels again` } });
+      return { command: wireCommand(c) };
+    }
+    if (c.kind === "session.adopt") {
+      // As herdd: every check again, then done when the owner approves, with its notice.
+      const s = adoptRow(c.params);
+      adoptCheck(s, c.params);
+      c.status = "done";
+      cmdEvent("cmd.approved", c, OWNER);
+      adoptRun(c, s);
+      cmdEvent("cmd.finished", c, OWNER);
       return { command: wireCommand(c) };
     }
     if (c.kind === "lit.clear") {
@@ -2645,6 +2771,25 @@ export function createMock(opts: MockOptions = {}) {
     ]) st.sessions.set(s.id, s);
   }
 
+  /** Agents herd did not start, to adopt: the claude agent in the 2 × 2 tab, which herdr lists
+   * without a name (herd names it when it adopts it), and two named ones in a tab of their own. A
+   * shell asked to adopt triage as the planner of docs-refresh: its card waits on Home. */
+  function addAdoptable() {
+    const ws = st.layout.find(w => w.label === "Personal")!;
+    const P = (n: number, x: number): Pane => ({ pane: `w7:p${n}`, x, y: 0, w: 100, h: 50, focused: n === 1, session: null, agent: null, label: null });
+    ws.tabs.push({ id: `${ws.id}:t${ws.tabs.length + 1}`, label: "side work", panes: [P(1, 0), P(2, 100)] });
+    const at = (min: number) => iso(Date.now() - min * 60000);
+    const own = (id: string, name: string | null, pane: string, min: number) => S({
+      id, harness: "claude", harness_session: crypto.randomUUID(), name, pane, status: "idle", status_at: at(min), created_at: at(min + 40), last_turn_at: at(min), model: "opus",
+    });
+    for (const s of [
+      own("s_01JFA0Q8Z6T0V9W4K3M7N5PAD0", null, "w9:p2", 50),
+      own("s_01JFA0Q8Z6T0V9W4K3M7N5PAD1", "spike", "w7:p1", 12),
+      own("s_01JFA0Q8Z6T0V9W4K3M7N5PAD2", "triage", "w7:p2", 6),
+    ]) st.sessions.set(s.id, s);
+    submit({ id: "c_01JFA1B2C3D4E5F6G7H8J9KAD1", kind: "session.adopt", params: { session: "s_01JFA0Q8Z6T0V9W4K3M7N5PAD2", role: "planner", plan: "docs-refresh" } }, { kind: "local", channel: "socket" });
+  }
+
   let pendingLevels: Record<string, string> = {};
   const S = (o: Partial<Sess> & { id: string }): Sess => ({
     harness: "claude", harness_session: null, role: null, name: null, plan: null, item: null, state: "live", status: "idle", blocked_kind: null,
@@ -2705,6 +2850,7 @@ export function createMock(opts: MockOptions = {}) {
     // The judge answered about checkout-r1's stuck stretch (incident 88), and herd filed the nudge.
     st.sessions.get("s_01JFA0Q8Z6T0V9W4K3M7N5P1D4")!.judged = { verdict: "continue", reason: "The retry tests are half written and the last run passed; it should carry on.", at: iso(Date.now() - 12 * 60000) };
     addExamples();
+    addAdoptable();
     for (const s of st.sessions.values()) if (s.pane) bindPane(s.pane, s);
     for (const c of D.commands) {
       const cmd: Cmd = { ...(pickCmd(c) as Cmd) };

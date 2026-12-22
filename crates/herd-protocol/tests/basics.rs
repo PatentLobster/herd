@@ -137,7 +137,7 @@ fn event_kinds_include_session_changed_and_signals() {
     }
     assert_eq!(
         EventKind::all().len(),
-        49 + IncidentKind::ALL.len(),
+        50 + IncidentKind::ALL.len(),
         "every plain kind and one signal per incident kind"
     );
 }

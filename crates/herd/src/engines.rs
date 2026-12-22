@@ -16,9 +16,9 @@ use herd_protocol::CommandKind;
 use herdd::term::{ControlFuture, TermControl, TermEvent, TermFrame, TermSize, WatchFuture};
 use herdd::{
     CheckFuture, EngineFactory, EngineInput, Engines, ExecutorPort, HerdrLayout, HerdrTarget,
-    HerdrView, LevelFuture, ObserverPort, PeekFuture,
+    HerdrView, LevelFuture, ObserverPort, PaneAgent, PeekFuture, RenameFuture,
 };
-use herdr_client::{AgentInfo, Client, PaneReadParams};
+use herdr_client::{AgentInfo, AgentRenameParams, AgentSessionRefKind, Client, PaneReadParams};
 use serde_json::{Map, Value};
 use tokio::sync::watch;
 
@@ -249,6 +249,53 @@ impl ObserverPort for ObsPort {
     }
     fn agent_in_pane(&self, pane: &str, harness: &str) -> bool {
         self.obs.agent_in_pane(pane, harness)
+    }
+    fn pane_agent(&self, pane: &str, terminal: &str) -> Option<PaneAgent> {
+        let (a, harness) = self.obs.agent_on(terminal)?;
+        if a.pane_id != pane {
+            return None;
+        }
+        let (mut session_id, mut session_path) = (None, None);
+        if let Some(r) = &a.agent_session {
+            match r.kind {
+                AgentSessionRefKind::Id => session_id = Some(r.value.clone()),
+                AgentSessionRefKind::Path => session_path = Some(r.value.clone()),
+                _ => {}
+            }
+        }
+        Some(PaneAgent {
+            name: a.name.clone().filter(|n| !n.is_empty()),
+            harness,
+            session_id,
+            session_path,
+        })
+    }
+    fn agent_names(&self) -> BTreeSet<String> {
+        self.obs
+            .agents()
+            .iter()
+            .filter_map(|a| a.name.clone())
+            .collect()
+    }
+    /// herdr's `agent.rename` of the agent in `pane`. herdd checks afterwards that the next
+    /// poll lists the name, so an answer this client can't decode counts as done.
+    fn rename_agent(&self, pane: &str, name: Option<&str>) -> RenameFuture {
+        let obs = self.obs.clone();
+        let readonly = self.target.borrow().as_ref().is_some_and(|t| t.readonly);
+        let params = AgentRenameParams {
+            target: pane.to_string(),
+            name: name.map(str::to_string),
+        };
+        Box::pin(async move {
+            if readonly {
+                return Err("another herd instance acts on this herdr".to_string());
+            }
+            let client = obs.client().ok_or("herdr is not connected")?;
+            match client.agent_rename(&params).await {
+                Ok(_) | Err(herdr_client::Error::UnexpectedResult { .. }) => Ok(()),
+                Err(e) => Err(e.to_string()),
+            }
+        })
     }
     fn layout(&self) -> Option<HerdrLayout> {
         self.obs.layout().map(|l| layout_of(&l))

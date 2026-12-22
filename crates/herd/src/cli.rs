@@ -222,10 +222,14 @@ impl Cli {
                 if kind == CommandKind::ItemClose && status == CommandStatus::Done {
                     explain_close(&cmd.command);
                 }
+                let adopt = match kind {
+                    CommandKind::PlanRegister => explain_adopt(&cmd.command),
+                    _ => None,
+                };
                 if dry_run {
                     exit::OK
                 } else {
-                    exit_for_status(status)
+                    adopt.unwrap_or_else(|| exit_for_status(status))
                 }
             }
             Ok(Response::Err { error, .. }) => {
@@ -278,7 +282,7 @@ usage: herd [--home DIR] [--json] [--jsonl] [--id ID] [--timeout MS] <verb> ...
 
 verbs: board, version, daemon, whoami, events, notices, milestone, report, done, ask, tell,
        notify-planner, item (add|set|show|list|threads|verdict|lit|close), register, spawn, plan,
-        close, take-over, hand-back, guard, desk, refresh, pr-session, merge, cmd show, contract, policy show, pause, resume, away, lane (or lights), web open|signout, hook,
+        close, take-over, hand-back, guard, adopt, desk, refresh, pr-session, merge, cmd show, contract, policy show, pause, resume, away, lane (or lights), web open|signout, hook,
         layout tidy, supervisor [off|on-call|on-shift [--for D|--until HH:MM]]; any other verb runs herd-<verb> from PATH";
 
 /// Runs the CLI. `args[0]` is the program name.
@@ -368,6 +372,7 @@ pub fn run(args: Vec<OsString>) -> u8 {
         "take-over" => take_over(&cli, &rest),
         "hand-back" => hand_back(&cli, &rest),
         "guard" => guard(&cli, &rest),
+        "adopt" => adopt(&cli, &rest),
         "cmd" => cmd(&cli, &rest),
         "contract" => contract(&cli, &rest),
         "policy" => policy(&cli, &rest),
@@ -432,6 +437,7 @@ const BUILTIN: &[&str] = &[
     "take-over",
     "hand-back",
     "guard",
+    "adopt",
     "cmd",
     "contract",
     "policy",
@@ -1635,6 +1641,31 @@ fn item_close(cli: &Cli, rest: &[String]) -> u8 {
 
 /// What a done `item.close` says besides its status line: that the item was closed already,
 /// and which items wait on it.
+/// `herd register` from the pane of an agent herd did not start also files the agent's
+/// adoption as the plan's planner (cli.md section 3): what came of it. Exit 8 while it waits
+/// for the owner.
+fn explain_adopt(c: &WireCommand) -> Option<u8> {
+    let a = c.result.as_ref()?.get("adopt")?;
+    let plan = c.params["plan"].as_str().unwrap_or_default();
+    if let Some(e) = a.get("error") {
+        eprintln!(
+            "herd: this agent was not adopted as the planner of {plan}: {}",
+            e["message"].as_str().unwrap_or_default()
+        );
+        return None;
+    }
+    let id = a["command"].as_str().unwrap_or_default();
+    if a["status"] == "suggested" {
+        eprintln!(
+            "herd: adopting this agent as the planner of {plan} ({id}) is waiting for the owner: \
+             approve it in the web app (`herd web open`)"
+        );
+        return Some(exit::WAITING);
+    }
+    eprintln!("herd: this agent is the planner of {plan} now ({id})");
+    None
+}
+
 fn explain_close(c: &WireCommand) {
     let Some(r) = c.result.as_ref() else {
         return;
@@ -2124,6 +2155,46 @@ fn take_over(cli: &Cli, rest: &[String]) -> u8 {
         p.insert("reason".into(), json!(r));
     }
     cli.submit(CommandKind::SessionTakeOver, p, a.flag("--dry-run"))
+}
+
+/// `herd adopt [SESSION|PANE] (--plan PLAN | --item PLAN/KEY | --desk)` (cli.md section 3):
+/// `session.adopt`, for an agent herd did not start. Without a target it is the agent in this
+/// pane. From anywhere but the web app it waits for the owner's approval.
+fn adopt(cli: &Cli, rest: &[String]) -> u8 {
+    const USE: &str = "herd adopt [SESSION|PANE] (--plan PLAN | --item PLAN/KEY | --desk)";
+    let a = Args::parse(rest, &["--plan", "--item"]);
+    let target = match a.pos.as_slice() {
+        [t] => t.clone(),
+        [] => match ctx::pane() {
+            Some(p) => p,
+            None => return usage(USE),
+        },
+        _ => return usage(USE),
+    };
+    let mut p = Map::new();
+    let key = match herd_protocol::ids::session_id(&target) {
+        Ok(()) => "session",
+        Err(_) => "pane",
+    };
+    p.insert(key.into(), json!(target));
+    match (a.val("--plan"), a.val("--item"), a.flag("--desk")) {
+        (Some(plan), None, false) => {
+            p.insert("role".into(), json!("planner"));
+            p.insert("plan".into(), json!(plan));
+        }
+        (None, Some(item), false) => {
+            p.insert("role".into(), json!("worker"));
+            p.insert("item".into(), json!(item));
+        }
+        (None, None, true) => {
+            p.insert("role".into(), json!("desk"));
+        }
+        _ => return usage(USE),
+    }
+    if let Err(e) = herd_protocol::kinds::check_params(CommandKind::SessionAdopt, &p) {
+        return cli.fail(&e);
+    }
+    cli.submit(CommandKind::SessionAdopt, p, a.flag("--dry-run"))
 }
 
 /// `herd hand-back SESSION [--note TEXT]` (cli.md section 3): `session.hand_back`. From a

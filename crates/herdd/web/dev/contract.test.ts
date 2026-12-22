@@ -32,7 +32,7 @@ function opaque(path: string): boolean {
 
 /** Fields wire.md marks optional, by the path of the object that holds them. */
 const OPTIONAL: { parent: RegExp; method?: string; keys: string[]; wire: string }[] = [
-  { parent: /\.sessions\[\]$/, keys: ["blocked_text", "status_at", "created_at", "last_milestone_at", "last_turn_at", "model", "composer_dirty", "restored", "has_news", "focusable", "unavailable", "guard", "delivery"], wire: "each left out when absent (or false)" },
+  { parent: /\.sessions\[\]$/, keys: ["blocked_text", "status_at", "created_at", "last_milestone_at", "last_turn_at", "model", "composer_dirty", "restored", "has_news", "focusable", "unavailable", "guard", "delivery", "adopt_roles"], wire: "each left out when absent (or false)" },
   // The recordings are older than the judge's line; the mock's checkout-r1 has one.
   { parent: /\.sessions\[\]$/, keys: ["judged"], wire: "Left out while the judge never answered about it." },
   { parent: /^\$\.result$/, method: "policy.show", keys: ["pause_reason"], wire: "also `pause_reason` (additive)" },
@@ -603,6 +603,97 @@ test("take over and hand back in the mock, as herdd answers them", async () => {
     // One pane may be read at up to 200 lines, several at up to 12.
     expect(r("pane.peek", { panes: ["w1:p1"], lines: 200 }).result).toBeDefined();
     expect(r("pane.peek", { panes: ["w1:p1", "w1:p2"], lines: 200 }).error.code).toBe("bad_request");
+  } finally { m.stop(); }
+});
+
+test("adopting an agent herd did not start in the mock, as herdd answers it", () => {
+  const m = createMock({ tickMs: 0, actMs: 0 });
+  try {
+    const r: R = (method, params = {}) => m.rpc({ id: "x", method, params });
+    const adopt = (params: any, caller?: any) => m.rpc({ id: "a", method: "cmd.submit", params: { id: cid(), kind: "session.adopt", params } }, caller);
+    const local = { kind: "local", channel: "socket" };
+    const agent = { kind: "session", channel: "socket" };
+    const SPIKE = "s_01JFA0Q8Z6T0V9W4K3M7N5PAD1", TRIAGE = "s_01JFA0Q8Z6T0V9W4K3M7N5PAD2", UNNAMED = "s_01JFA0Q8Z6T0V9W4K3M7N5PAD0", PI = "s_01JFA0Q8Z6T0V9W4K3M7N5P1KA";
+    const CARD = "c_01JFA1B2C3D4E5F6G7H8J9KAD1"; // a shell's: triage as planner of docs-refresh
+    const row = (id: string) => r("sessions.list").result.sessions.find((s: any) => s.id === id);
+    const all = () => r("cmd.list", { limit: 200 }).result.commands.length;
+    // sessions.list: the roles a live agent herd did not start may take, an unnamed one too. A
+    // session herd started has none.
+    expect([row(SPIKE).adopt_roles, row(SPIKE).unavailable]).toEqual([["planner", "worker", "desk"], undefined]);
+    expect([row(UNNAMED).adopt_roles, row(UNNAMED).unavailable]).toEqual([["planner", "worker", "desk"], undefined]);
+    expect(row(PI).adopt_roles).toEqual(["worker"]);
+    expect(row(WORKING).adopt_roles).toBeUndefined();
+    // Params: exactly one of session and pane, a role, a planner's plan, a worker's item.
+    expect(adopt({ role: "desk" }).error.detail.param).toBe("session");
+    expect(adopt({ session: SPIKE, pane: "w7:p1", role: "desk" }).error.detail.param).toBe("pane");
+    expect(adopt({ session: SPIKE, role: "boss" }).error.detail.param).toBe("role");
+    expect(adopt({ session: SPIKE, role: "planner" }).error.detail.param).toBe("plan");
+    expect(adopt({ session: SPIKE, role: "worker" }).error.detail.param).toBe("item");
+    expect(adopt({ session: SPIKE, role: "worker", item: "logs" }).error.detail.param).toBe("item");
+    // Only the owner: an agent is refused and nothing is stored.
+    const n = all();
+    expect(adopt({ session: SPIKE, role: "desk" }, agent).error).toMatchObject({ code: "refused", detail: { reason: "not_allowed" } });
+    // The checks, each an error with nothing stored.
+    expect(adopt({ session: "s_01JFA0Q8Z6T0V9W4K3M7N5PZZZ", role: "desk" }).error.code).toBe("not_found");
+    expect(adopt({ pane: "w7:p9", role: "desk" }).error.code).toBe("not_found");
+    expect(adopt({ session: WORKING, role: "worker", item: "checkout/5" }).error.detail.reason).toBe("state");
+    expect(adopt({ session: PI, role: "planner", plan: "docs-refresh" }).error).toMatchObject({ code: "refused", detail: { reason: "not_allowed" } });
+    expect(adopt({ session: SPIKE, role: "planner", plan: "nope" }).error).toMatchObject({ code: "not_found", detail: { plan: "nope" } });
+    expect(adopt({ session: SPIKE, role: "planner", plan: "checkout" }).error.detail.reason).toBe("in_use");
+    expect(adopt({ session: SPIKE, role: "worker", item: "checkout/nope" }).error).toMatchObject({ code: "not_found", detail: { item: "checkout/nope" } });
+    expect(adopt({ session: SPIKE, role: "worker", item: "checkout/1b" }).error.detail.reason).toBe("state");
+    expect(adopt({ session: SPIKE, role: "worker", item: "checkout/3" }).error.detail.reason).toBe("in_use");
+    // An item in a dim lane: its worker starts in its sandbox, so herd starts a new one.
+    expect(r("cmd.submit", { id: cid(), kind: "lane.switch", params: { lights: { docs: "dim" }, expires_at: new Date(Date.now() + 3600000).toISOString() } }).result.command.status).toBe("done");
+    const sb = adopt({ session: SPIKE, role: "worker", item: "docs-refresh/4" }).error;
+    expect([sb.code, sb.detail.reason, sb.next]).toEqual(["precondition", "sandbox", "herd spawn docs-refresh/4"]);
+    expect(all()).toBe(n + 1); // the lane switch only
+    // The owner on the web, by pane: done at once; the row is herd's planner of docs-refresh,
+    // with no notice, and herd types the contract line as the owner's reply.
+    const since = m.head();
+    const done = adopt({ pane: "w7:p1", role: "planner", plan: "docs-refresh" }).result.command;
+    expect([done.status, done.class, done.params]).toEqual(["done", "loosen", { session: SPIKE, role: "planner", plan: "docs-refresh" }]);
+    expect(done.result).toMatchObject({ session: SPIKE, role: "planner", name: "spike", plan: "docs-refresh", item: null });
+    expect(row(SPIKE)).toMatchObject({ role: "planner", name: "spike", plan: "docs-refresh", item: null, contract_via: "first_prompt", perm: null });
+    expect(row(SPIKE).adopt_roles).toBeUndefined();
+    expect(r("board.get").result.plans.find((p: any) => p.id === "docs-refresh").planner).toBe(SPIKE);
+    const evs = r("events.read", { since }).result.events;
+    const ad = evs.find((e: any) => e.kind === "session.adopted");
+    expect([ad.cause, ad.subject, ad.payload]).toEqual([done.id, { session: SPIKE, plan: "docs-refresh" }, { role: "planner", name: "spike", pane: "w7:p1", plan: "docs-refresh" }]);
+    expect(evs.find((e: any) => e.kind === "plan.registered").payload).toEqual({ planner: SPIKE });
+    expect(evs.some((e: any) => e.kind === "notice.raised")).toBe(false);
+    const reply = r("cmd.get", { id: done.result.reply }).result.command;
+    expect([reply.kind, reply.params, reply.actor.kind, reply.channel]).toEqual(["pane.reply", { session: SPIKE, text: "Run `herd contract` and follow it." }, "owner", "web"]);
+    expect(adopt({ session: SPIKE, role: "desk" }).error.detail.reason).toBe("state");
+    // A shell's: suggested for ten minutes, approved only with the confirmation, and checked
+    // again then: docs-refresh has a live planner now, so the card stays as it was.
+    const card = r("cmd.get", { id: CARD }).result.command;
+    expect([card.status, card.class, card.actor.kind, card.reason, card.params]).toEqual(["suggested", "loosen", "local", "the owner confirms in the web app", { session: TRIAGE, role: "planner", plan: "docs-refresh" }]);
+    expect(Date.parse(card.expires_at) - Date.parse(card.created_at)).toBe(600000);
+    expect(r("cmd.approve", { id: CARD }).error.detail.reason).toBe("confirm");
+    expect(r("cmd.approve", { id: CARD, confirm: true }).error.detail.reason).toBe("in_use");
+    expect(r("cmd.get", { id: CARD }).result.command.status).toBe("suggested");
+    expect(r("cmd.dismiss", { id: CARD }).result.command.status).toBe("dismissed");
+    // A shell's desk, approved: done, with a loosened notice. The restored desk does not count.
+    const desk = adopt({ session: TRIAGE, role: "desk" }, local).result.command;
+    expect(desk.status).toBe("suggested");
+    const at = m.head();
+    const ok = r("cmd.approve", { id: desk.id, confirm: true }).result.command;
+    expect([ok.status, ok.result.role, ok.result.plan, ok.result.item]).toEqual(["done", "desk", null, null]);
+    const notice = r("events.read", { since: at }).result.events.find((e: any) => e.kind === "notice.raised");
+    expect([notice.payload.kind, notice.payload.text]).toEqual(["loosened", `herd adopted triage (${TRIAGE}) as a desk: herd acts on it now`]);
+    // A worker of a todo item: the item runs.
+    const w0 = m.head();
+    const w = adopt({ session: PI, role: "worker", item: "checkout/5" }).result.command;
+    expect([w.status, w.result.plan, w.result.item]).toEqual(["done", "checkout", "checkout/5"]);
+    expect(r("items.get", { item: "checkout/5" }).result.item).toMatchObject({ state: "running", session: PI });
+    const st = r("events.read", { since: w0 }).result.events.find((e: any) => e.kind === "item.state");
+    expect([st.subject, st.payload]).toEqual([{ session: PI, plan: "checkout", item: "checkout/5" }, { from: "todo", to: "running", why: "worker live" }]);
+    // An agent herdr lists without a name gets the name a start gives the role.
+    expect(r("cmd.submit", { id: cid(), kind: "plan.register", params: { plan: "side", create: true } }).result.command.status).toBe("done");
+    const named = adopt({ session: UNNAMED, role: "planner", plan: "side" }).result.command;
+    expect([named.status, named.result.name]).toEqual(["done", "side-plan"]);
+    expect(row(UNNAMED).name).toBe("side-plan");
   } finally { m.stop(); }
 });
 

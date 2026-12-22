@@ -57,7 +57,7 @@ fn the_files_are_the_list_of_profile_md_section_8() {
         want.push(format!("templates/contracts/fragments/wait/{w}.md"));
     }
     for n in [
-        "pointer", "ci", "conflict", "comments", "continue", "report",
+        "pointer", "ci", "conflict", "comments", "continue", "report", "adopted",
     ] {
         want.push(format!("templates/nudges/{n}.txt"));
     }
@@ -226,7 +226,9 @@ const CONTRACT_VARS: &[&str] = &[
 
 fn allowed(rel: &str) -> Vec<&'static str> {
     match rel {
-        "templates/primer.md" | "templates/nudges/pointer.txt" => vec![],
+        "templates/primer.md" | "templates/nudges/pointer.txt" | "templates/nudges/adopted.txt" => {
+            vec![]
+        }
         r if r.starts_with("templates/contracts/") => CONTRACT_VARS.to_vec(),
         r if r.starts_with("templates/nudges/") => vec!["item", "pr"],
         "templates/prompts/reviewer.md" => {
@@ -322,6 +324,13 @@ fn the_pointer_line_is_exactly_profile_md_section_8() {
         files()["templates/nudges/comments.txt"],
         "There are review comments on {pr} that count. Run: herd item threads {item}\n"
     );
+}
+
+#[test]
+fn the_adopted_line_sends_the_agent_to_its_contract() {
+    let text = &files()["templates/nudges/adopted.txt"];
+    assert_eq!(text, "Run `herd contract` and follow it.\n");
+    assert!(variables(text).is_empty());
 }
 
 #[test]

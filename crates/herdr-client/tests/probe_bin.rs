@@ -307,7 +307,7 @@ async fn a_read_only_run_sends_only_read_only_requests() {
     assert_eq!(code(&output), 0, "{text}{}", stderr(&output));
     assert!(text.contains("ok   ping: herdr 0.9.5"), "{text}");
     assert!(
-        text.contains("all 35 methods of this client are supported"),
+        text.contains("all 36 methods of this client are supported"),
         "{text}"
     );
     assert!(text.contains("server lists 102 methods"), "{text}");

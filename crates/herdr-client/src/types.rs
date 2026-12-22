@@ -1336,6 +1336,16 @@ pub struct AgentPromptParams {
     pub wait: Option<AgentPromptWait>,
 }
 
+/// herdr: `agent.rename` (`AgentRenameParams` in the schema). `target` is an
+/// agent name, a pane id or a terminal id; `name: None` takes the agent's
+/// name away.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AgentRenameParams {
+    pub target: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+}
+
 /// herdr: `src/api/schema/agents.rs:167`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AgentStartParams {

@@ -32,7 +32,7 @@ use crate::resolve;
 use crate::state::Shared;
 use crate::wire::{self, store_error, to_value, Caller};
 
-const ACT_TTL_MS: i64 = 10 * 60 * 1000;
+pub(crate) const ACT_TTL_MS: i64 = 10 * 60 * 1000;
 
 tokio::task_local! {
     /// Set by a hand back under `[hand_back] parked = "cards"` ([`crate::revisit`]) while it
@@ -158,7 +158,9 @@ pub(crate) async fn submit(
                     }
                     _ => false,
                 };
-                let status = if caller.owner_web() || only_lit || guards || lower {
+                let status = if kind == CommandKind::SessionAdopt {
+                    crate::adopt::dry_run(shared, caller, &mut p.params).await?
+                } else if caller.owner_web() || only_lit || guards || lower {
                     CommandStatus::Done
                 } else {
                     CommandStatus::Suggested
@@ -173,6 +175,14 @@ pub(crate) async fn submit(
     let cmd = match stored {
         Stored::DryRun(v) => return Ok(v),
         Stored::Cmd(c) => *c,
+    };
+    // `herd register` from the pane of an agent herd did not start adopts it as well.
+    let cmd = match kind {
+        CommandKind::PlanRegister => match PlanRegister::from_map(p.params.clone()) {
+            Ok(r) => crate::adopt::after_register(shared, caller, &r.plan, cmd).await,
+            Err(_) => cmd,
+        },
+        _ => cmd,
     };
     let cmd = match p.wait_ms {
         Some(ms) if ms > 0 && !cmd.status.is_terminal() => wait_terminal(shared, &cmd.id, ms).await,
@@ -2257,6 +2267,7 @@ async fn loosen(
     let id = p.id.clone();
     let pv = Value::Object(p.params.clone());
     match kind {
+        CommandKind::SessionAdopt => crate::adopt::submit(shared, caller, p, expires_at).await,
         CommandKind::SessionHandBack => {
             let h = SessionHandBack::from_map(p.params.clone())?;
             guard_caller(caller, kind)?;
@@ -2912,6 +2923,9 @@ pub(crate) async fn approve(
                 .map_err(store_error)?;
             Ok(result(&after, false))
         }
+        CommandClass::Loosen if kind == CommandKind::SessionAdopt => {
+            crate::adopt::approve(shared, cmd).await
+        }
         CommandClass::Loosen if kind == CommandKind::SessionHandBack => {
             let h = SessionHandBack::from_map(params)?;
             let filer = cmd.actor_kind.clone();
@@ -3273,7 +3287,13 @@ fn dropped(back: &Command) -> Vec<String> {
 /// owner on the web, who wrote it (on the hand back, or on its card when approving). It goes
 /// through the act check and the typing gate like any reply. When it cannot even be stored,
 /// the hand back's result says why.
-async fn file_note(shared: &Arc<Shared>, back: &str, reply: String, sid: &str, note: String) {
+pub(crate) async fn file_note(
+    shared: &Arc<Shared>,
+    back: &str,
+    reply: String,
+    sid: &str,
+    note: String,
+) {
     let p = CmdSubmitParams {
         id: reply,
         kind: CommandKind::PaneReply.as_str().to_string(),

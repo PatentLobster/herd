@@ -19,7 +19,9 @@
 // edited, its contract read, a merge checked (and opened from the PRs screen's Merge…) and the
 // forge read again; herd's panes tidied, the
 // rescues, who merges by itself, the supervisor switched up for 8 hours, and a review-cap and a
-// thin-issue notice's buttons and a supervisor's herd spawn line's Start form. It fails on a CSP violation, a page
+// thin-issue notice's buttons and a supervisor's herd spawn line's Start form; an agent herd
+// did not start adopted as a planner from the Floor, and a shell's adoption approved on Home
+// in two steps. It fails on a CSP violation, a page
 // error or a page that scrolls sideways, at 1440 and 390 px, dark and light.
 
 import { mkdirSync, writeFileSync, existsSync, rmSync } from "node:fs";
@@ -459,6 +461,43 @@ async function main() {
     await click(".fyilist button.promote", "Start a reviewer");
     await sent("review.start", c => c.params.item === "checkout/1c" && c.params.sha === "e2d93aa5c0ffee11");
     pass("a review-cap notice starts a reviewer at its head (review.start), a thin-issue notice links the issue and the Start form, and a supervisor's herd spawn line the Start form too");
+
+    // Adopt: an agent herd did not start becomes herd's planner where it runs; one herdr lists
+    // without a name can be adopted too; a shell's adoption waits on Home for a second step.
+    const SPIKE = "s_01JFA0Q8Z6T0V9W4K3M7N5PAD1", TRIAGE = "s_01JFA0Q8Z6T0V9W4K3M7N5PAD2";
+    const adoptBtn = "[...document.querySelectorAll('.panel .acts .btn')].find(b => b.textContent === 'Adopt…')";
+    const pick = (name: string) => until(`the tile ${name}`, async () => js<boolean>(`(() => { const t = [...document.querySelectorAll('.tile')].find(t => t.querySelector('.nm b') && t.querySelector('.nm b').textContent === ${JSON.stringify(name)}); if (!t) return false; t.scrollIntoView({ block: 'center' }); t.click(); return true; })()`));
+    await go("#floor");
+    await pick("scratch");
+    const unnamed = await until("the unnamed agent's Adopt…", async () => js<any>(`(() => { const b = ${adoptBtn}; return b && document.querySelector('.panel h2').textContent === 'scratch' && { off: b.disabled, why: b.title }; })()`));
+    if (unnamed.off) fail("the unnamed agent's Adopt…: " + JSON.stringify(unnamed));
+    await pick("spike");
+    await until("spike's panel", async () => js<boolean>(`document.querySelector('.panel h2').textContent === 'spike' && /unless you adopt it/.test(document.querySelector('.panel').textContent) && !!${adoptBtn} && !${adoptBtn}.disabled`));
+    await click(".panel .acts .btn", "Adopt…");
+    await until("the three roles", async () => (await count('.panel .menu[aria-label="Adopt as"] [role=menuitem]:not([disabled])')) === 3);
+    await click(".panel .menu [role=menuitem]", "Planner");
+    const offered = await until("the plans with no live planner", async () => { const t = await text('.panel .menu[aria-label="Adopt as planner of"]'); return /Ops chores/.test(t) && t; });
+    if (/Checkout payments/.test(offered)) fail("a plan with a live planner offered: " + offered);
+    await shoot("floor-adopt");
+    await click(".panel .menu [role=menuitem]", "Ops chores");
+    const ad = await sent("session.adopt", c => c.params.session === SPIKE && c.params.role === "planner" && c.params.plan === "ops-chores");
+    if (ad.status !== "done" || ad.actor.kind !== "owner") fail("the adoption: " + JSON.stringify(ad));
+    await until("spike is herd's planner", async () => js<boolean>(`/planner/.test(document.querySelector('.panel .sub').textContent) && !${adoptBtn}`));
+    await sent("pane.reply", c => c.params.session === SPIKE && c.params.text === "Run `herd contract` and follow it.");
+    pass("Adopt… makes spike herd's planner of ops-chores in place (session.adopt, a role then a plan with no live planner) and herd types the contract line; an agent herdr lists without a name has Adopt… too");
+    await go("#home");
+    const rowOf = "[...document.querySelectorAll('#inbox .ib')].find(r => /Adopt triage as planner of docs-refresh/.test(r.textContent))";
+    const adoptCard = await until("triage's card on Home", async () => js<string>(`(() => { const r = ${rowOf}; return r && r.innerText; })()`));
+    if (!/A shell on this machine asks/.test(adoptCard) || !/pane w7:p2/.test(adoptCard)) fail("the card: " + adoptCard);
+    const press = (label: string) => until(`${label} on triage's card`, async () => js<boolean>(`(() => { const r = ${rowOf}; const b = r && [...r.querySelectorAll('.btn')].find(b => b.textContent === ${JSON.stringify(label)} && !b.disabled); if (!b) return false; b.click(); return true; })()`));
+    await press("Approve");
+    await shoot("home-adopt-confirm");
+    await press("Yes, approve");
+    await until("the card approved", async () => (await commands({})).find(c => c.kind === "session.adopt" && c.params.session === TRIAGE && c.status === "done"));
+    const triage = (await pageRpc("sessions.list", {})).result.sessions.find((x: any) => x.id === TRIAGE);
+    if (triage.role !== "planner" || triage.plan !== "docs-refresh") fail("triage after the approval: " + JSON.stringify(triage));
+    await until("the card gone from Home", async () => js<boolean>(`!${rowOf}`));
+    pass("a shell's adoption of triage waits on Home as an approval that names the agent, its pane and the plan; Approve takes a second step and triage is the planner of docs-refresh");
 
     const storage = await js<any>("({ local: (() => { try { return localStorage.length; } catch { return -1; } })(), keys: Object.keys(sessionStorage) })");
     if (storage.local > 0 || storage.keys.some((k: string) => k !== "herd.web")) fail("browser storage: " + JSON.stringify(storage));

@@ -13,6 +13,7 @@
 #![warn(missing_docs)]
 
 mod ack_edit;
+mod adopt;
 mod backup;
 mod board_api;
 mod breakers;
@@ -323,8 +324,24 @@ pub struct HerdrLayout {
     pub workspaces: Vec<LayoutWorkspace>,
 }
 
+/// The agent herdr lists in a pane, as `session.adopt` reads it (wire.md section 8).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct PaneAgent {
+    /// herdr's name of the agent; None when herdr lists it without one.
+    pub name: Option<String>,
+    /// The harness its kind maps to (`unknown` for an agent without a kind).
+    pub harness: String,
+    /// The harness's own session id herdr reports for it.
+    pub session_id: Option<String>,
+    /// The harness's session file herdr reports for it.
+    pub session_path: Option<String>,
+}
+
 /// The future of [`ObserverPort::peek`].
 pub type PeekFuture = Pin<Box<dyn Future<Output = Option<String>> + Send>>;
+
+/// The future of [`ObserverPort::rename_agent`].
+pub type RenameFuture = Pin<Box<dyn Future<Output = Result<(), String>> + Send>>;
 
 /// herdd's view of observation.
 pub trait ObserverPort: Send + Sync {
@@ -336,6 +353,22 @@ pub trait ObserverPort: Send + Sync {
     fn resync(&self);
     /// The last poll lists an agent of `harness` in `pane`.
     fn agent_in_pane(&self, pane: &str, harness: &str) -> bool;
+    /// The agent the last poll lists in `pane` on `terminal`; None when it lists none there.
+    fn pane_agent(&self, pane: &str, terminal: &str) -> Option<PaneAgent> {
+        let _ = (pane, terminal);
+        None
+    }
+    /// The names of the agents the last poll lists.
+    fn agent_names(&self) -> BTreeSet<String> {
+        BTreeSet::new()
+    }
+    /// herdr's `agent.rename` of the agent in `pane`: to `name`, or with None to no name.
+    /// herdd asks only to adopt an agent herdr lists without a name (wire.md section 8,
+    /// `session.adopt`). An error says why herdr did not rename it.
+    fn rename_agent(&self, pane: &str, name: Option<&str>) -> RenameFuture {
+        let _ = (pane, name);
+        Box::pin(async { Err("this herd renames no agents".to_string()) })
+    }
     /// The geometry of the last snapshot, while connected (`layout.get`). It comes from the
     /// snapshot the observer reads anyway, never from `pane.layout`.
     fn layout(&self) -> Option<HerdrLayout> {

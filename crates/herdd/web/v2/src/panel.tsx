@@ -3,6 +3,8 @@
 // reply box, the actions and the session's artifacts. Every action is a herdd command; an
 // action herd would refuse is off with the reason.
 
+import { useEffect, useState } from "react";
+import * as api from "./api";
 import { herdHolds, keptLine } from "./attention";
 import * as A from "./attn";
 import { SessionCommands } from "./command";
@@ -12,8 +14,8 @@ import { css, Mini, moveTo, position } from "./shared";
 import * as S from "./store";
 import { usePolicy } from "./policy";
 import { BigBeat } from "./timeline";
-import type { CmdListAnswer, Kind } from "./types";
-import { closeBlock, deliveryWord, focusBlock, forgeBlock, guardLine, handBackWords, heldOf, herdrBlock, judgedLine, noPeek, nudgeBlock, prLink, replyBlock, takeOverBlock, ageText, type FloorModel, type Tile } from "./words";
+import type { CmdListAnswer, Item, Kind, Session } from "./types";
+import { ADOPT_ROLE_WORDS, adoptAs, adoptBlock, adoptItems, adoptPlans, adoptRoleBlock, adoptable, type AdoptRole, closeBlock, deliveryWord, focusBlock, forgeBlock, guardLine, handBackWords, heldOf, herdrBlock, judgedLine, noPeek, nudgeBlock, prLink, replyBlock, takeOverBlock, ageText, type FloorModel, type Tile } from "./words";
 
 const CAT: Record<string, string> = { designs: "--work", plans: "--plan-teal", reviews: "--you", incidents: "--bad", boards: "--ready", misc: "--merged" };
 
@@ -86,6 +88,70 @@ function PrLine({ x }: { x: Tile }) {
   );
 }
 
+/** Adopt…'s menu: a role, then the plan or the item it takes. The roles its harness lists,
+ * the plans with no live planner, the items with no live worker outside a dim or dark lane;
+ * the desk needs nothing. Each is session.adopt, which herdd checks again. */
+function AdoptMenu({ s, name, menu }: { s: Session; name: string; menu: string }) {
+  const busy = S.useStore(x => x.busy);
+  const board = S.useStore(x => x.board.data);
+  const plans = (board && board.plans) || [];
+  const sessions = S.useStore(x => x.sessions.data) || [];
+  const [items, setItems] = useState<Item[] | null>(null);
+  useEffect(() => {
+    let on = true;
+    api.call("items.list", {}).then(r => { if (on) setItems(r.items || []); }, () => { if (on) setItems([]); });
+    return () => { on = false; };
+  }, [s.id]);
+  const key = "adopt:" + s.id;
+  const adopt = (role: AdoptRole, to: { plan?: string; item?: string }) => {
+    S.setMenu(null);
+    void S.act(key, "session.adopt", { session: s.id, role, ...to }, { done: `herd adopted ${name} ${adoptAs(role, to.plan, to.item)}. It types the contract line once the pane rests.` });
+  };
+  const back = <button role="menuitem" onClick={() => S.setMenu("adopt")}>← Roles</button>;
+  if (menu === "adopt:planner") {
+    const open = adoptPlans(plans, sessions);
+    return (
+      <div className="menu" role="menu" aria-label="Adopt as planner of">
+        {open.map(p => (
+          <button key={p.id} role="menuitem" disabled={busy.has(key)} title={`${name} plans ${p.id}: herd types the contract line into it`} onClick={() => adopt("planner", { plan: p.id })}>
+            {p.title || p.id}<small>{p.id}{p.planner ? " · its planner has ended" : " · no planner"}</small>
+          </button>
+        ))}
+        {!open.length ? <button role="menuitem" disabled>Every plan has a live planner</button> : null}
+        {back}
+      </div>
+    );
+  }
+  if (menu === "adopt:worker") {
+    const open = items ? adoptItems(items) : [];
+    return (
+      <div className="menu" role="menu" aria-label="Adopt as worker of">
+        {open.map(i => (
+          <button key={i.id} role="menuitem" disabled={busy.has(key)} title={`${name} works on ${i.id}: herd types the contract line into it`} onClick={() => adopt("worker", { item: i.id })}>
+            {i.title || i.id}<small>{i.id} · {i.state}{i.state === "todo" ? ", running once adopted" : ""}</small>
+          </button>
+        ))}
+        {!items ? <button role="menuitem" disabled>Reading the items</button> : !open.length ? <button role="menuitem" disabled>No item waits for a worker</button> : null}
+        {back}
+      </div>
+    );
+  }
+  return (
+    <div className="menu" role="menu" aria-label="Adopt as">
+      {(["planner", "worker", "desk"] as AdoptRole[]).map(role => {
+        const off = adoptRoleBlock(s, role, plans, sessions, items);
+        const what = role === "planner" ? "Plans a plan that has no live planner" : role === "worker" ? "Works on an item that has no live worker" : "herd's desk: it answers you about everything";
+        return (
+          <button key={role} role="menuitem" disabled={!!off || busy.has(key)} title={off || what}
+            onClick={() => (role === "desk" ? adopt("desk", {}) : S.setMenu("adopt:" + role))}>
+            {ADOPT_ROLE_WORDS[role]}<small>{off || what}</small>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 /** The repeat key of a close (store.act): Force close has its own, so after a lost answer to
  * Confirm close it files a new command, not that one's id with other params. */
 export const closeKey = (sid: string, force: boolean) => (force ? "close-force:" : "close:") + sid;
@@ -121,6 +187,7 @@ export function Panel({ x, m, pending }: { x: Tile | null; m: FloorModel; pendin
   const moveOff = herdrBlock(m.herdr) || (!x.pane || !t ? "It has no pane on herdr's layout." : null);
   const closeOff = closeBlock(x);
   const takeOff = takeOverBlock(x);
+  const adoptOff = adoptable(x) ? adoptBlock(x, m.herdr) : null;
   const held = heldOf(s);
   // herd's own hold of an agent herdr restored: no note, since herd types nothing into it.
   const herds = herdHolds(s);
@@ -186,6 +253,7 @@ export function Panel({ x, m, pending }: { x: Tile | null; m: FloorModel; pendin
           ? <button className="btn pri" disabled={busy.has("back:" + sid)} title={herds ? "Ends herd's hold: the agent keeps running as herdr restored it, outside its sandbox" : "Ends your hold: herd types your note, if you wrote one, as its next message"} onClick={() => void handBack()}>Hand back</button>
           : <button className="btn pri" disabled={!!replyOff || !draft.trim() || (sid != null && busy.has("reply:" + sid))} title={replyOff || "herd types it into the pane once it rests"} onClick={() => void send()}>Send reply</button>}
         <button className="btn" disabled={!!focusOff || busy.has("focus:" + x.key)} title={focusOff || "Brings this pane forward in herdr"} onClick={openPane}>Open pane</button>
+        {s && adoptable(x) ? <button className="btn" disabled={!!adoptOff || busy.has("adopt:" + s.id)} title={adoptOff || "Makes it herd's planner, worker or desk where it runs: herd types the contract line into it"} aria-expanded={!!menu && menu.startsWith("adopt")} onClick={() => S.setMenu(menu && menu.startsWith("adopt") ? null : "adopt")}>Adopt…</button> : null}
         {!held && s ? <button className="btn" disabled={!!takeOff || busy.has("take:" + sid)} title={takeOff || "You hold it: herd types nothing into it and parks its nudges, wakes and closes until you hand it back"} onClick={() => void takeOver()}>Take over</button> : null}
         {!held && s ? <button className="btn" aria-pressed={guarded} disabled={!!takeOff || busy.has("guard:" + sid)} title={takeOff || (guarded ? "herd asks you before it acts on it. Click to let it act at its levels again" : "herd asks you before it acts on it, whatever its levels")} onClick={guard}>Ask first</button> : null}
         <button className="btn" disabled={!!nudgeOff} title={nudgeOff || "Nudge it"} aria-expanded={menu === "nudge"} onClick={() => S.setMenu(menu === "nudge" ? null : "nudge")}>Nudge ▾</button>
@@ -211,6 +279,7 @@ export function Panel({ x, m, pending }: { x: Tile | null; m: FloorModel; pendin
             })}
           </div>
         ) : null}
+        {menu && menu.startsWith("adopt") && s && adoptable(x) && !adoptOff ? <AdoptMenu s={s} name={name} menu={menu} /> : null}
         {menu === "move" && t ? (
           <div className="menu" role="menu" aria-label="Move to tab">
             {tabs.map(o => (
@@ -226,7 +295,7 @@ export function Panel({ x, m, pending }: { x: Tile | null; m: FloorModel; pendin
       </div>
       {sid ? <Artifacts sid={sid} /> : null}
       {sid ? <SessionCommands sid={sid} /> : null}
-      {!s && x.kind === "foreign" ? <p className="why">herd did not start this agent: it may bring it forward and move it, never read it, type into it or close it.</p> : null}
+      {x.kind === "foreign" && (!s || adoptable(x)) ? <p className="why">herd did not start this agent: it may bring it forward and move it, never read it, type into it or close it{s ? ", unless you adopt it" : ""}.</p> : null}
     </aside>
   );
 }

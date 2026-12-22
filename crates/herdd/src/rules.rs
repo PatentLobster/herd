@@ -66,9 +66,9 @@ use herd_profile::files::{MergeAct, MergeCfg};
 use herd_protocol::act::Judged;
 use herd_protocol::types::CmdSubmitParams;
 use herd_protocol::{
-    ActorKind, BlockedKind, Channel, CommandKind, CommandStatus, DoneRule, EventKind, FactSource,
-    GuardMode, HoldSource, IncidentKind, ItemState, JudgeVerdict, Level, Ms, Role, SessionState,
-    SessionStatus,
+    ActorKind, BlockedKind, Channel, CommandKind, CommandStatus, ContractVia, DoneRule, EventKind,
+    FactSource, GuardMode, HoldSource, IncidentKind, ItemState, JudgeVerdict, Level, Ms, Role,
+    SessionState, SessionStatus,
 };
 use herd_store::model::{
     CommandFilter, EventDraft, IncidentSource, ItemFilter, Origin, SessionFilter, Subject,
@@ -86,6 +86,7 @@ fn herdd() -> Caller {
         ctx_mismatch: false,
         rule: None,
         cause: None,
+        pane: None,
     }
 }
 
@@ -166,7 +167,9 @@ fn due(
         if !s.status.is_resting() || !view.bound_by_herd(&s.id)? {
             continue;
         }
-        if own_channel.contains(&s.harness) {
+        // An agent herd adopted runs without herd's extension: it has no channel of its own.
+        let adopted = s.contract_via.as_deref() == Some(ContractVia::FirstPrompt.as_str());
+        if own_channel.contains(&s.harness) && !adopted {
             continue;
         }
         if s.item_id.as_ref().is_some_and(|i| parked.contains(i)) {

@@ -65,6 +65,8 @@ impl StandsAlone for EventKind {
             PolicyLoosened | PolicyTightened | GrantCreated | GrantEnded => false,
             // take_over, hand_back
             SessionTakenOver | SessionHandedBack => false,
+            // adopt_session
+            SessionAdopted => false,
             // put_fact
             FactChanged => false,
         }
@@ -1313,6 +1315,23 @@ pub struct TransitionData {
     pub base_sha: Option<String>,
     /// → done: what satisfied the done rule.
     pub done_ref: Option<String>,
+}
+
+/// What `session.adopt` gives a row herd did not start (wire.md section 8): a role, with its
+/// plan (planner, worker) and item (worker), the agent's name as herdr lists it now, and the
+/// harness's own session reference when herdr reports one.
+#[derive(Clone, Debug)]
+pub struct Adoption {
+    pub role: Role,
+    pub plan: Option<String>,
+    pub item: Option<String>,
+    /// herdr's name of the agent now; None keeps the row's.
+    pub name: Option<String>,
+    /// The harness's own session id herdr reports for the agent; set only on a row that has
+    /// none, and only while no other row holds it.
+    pub harness_session_id: Option<String>,
+    /// The harness's session file herdr reports, kept as for the id.
+    pub harness_session_path: Option<String>,
 }
 
 #[derive(Clone, Debug)]

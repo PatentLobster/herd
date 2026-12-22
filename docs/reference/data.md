@@ -369,14 +369,14 @@ What herd's sessions spent, read from their own transcripts ([profile.md](profil
 | `items.extra` | JSON for keys with no column: `harness`, `perm`, `model`, what plan notes leave (section 10), what the Linear intake keeps (section 10b) and what the issue intake keeps (section 10c) |
 | `item_deps.note` | `'note'` on an edge a plan note made |
 | `reports.item_id` | NULL for a `session.finish` text with no item |
-| `sessions.role` | NULL for an agent herd didn't start; herd never acts on those |
+| `sessions.role` | NULL for an agent herd didn't start; herd never acts on those until you adopt one (`session.adopt`) |
 | `sessions.state` | `starting`, `live`, `exited` or `lost` ([section 5](#session-states)) |
 | `sessions.harness_session_id`, `harness_session_path` | the harness's own conversation id, or its file path |
 | `sessions.perm` | the last known permission mode, from the start and from hooks |
 | `sessions.status` | herdr's last status; `idle` and `done` both mean resting |
 | `sessions.blocked_kind`, `blocked_text` | from a hook, herd's Pi extension or `herd ask`; kind `unknown` from screen detection |
 | `sessions.terminal_id`, `pane_id` | where the session runs; one session per terminal |
-| `sessions.contract_via` | unused |
+| `sessions.contract_via` | `first_prompt` for an agent herd adopted: herd types the line that sends it to `herd contract`; NULL otherwise, and again after its `session.restart` |
 | `sessions.composer_dirty` | herd typed text and no turn started, so it types nothing more ([harness.md](harness.md) T5) |
 | `sessions.harness_version` | the version the session started with, whose composer patterns apply |
 | `sessions.completion_seq` | herdr's `completion_seq` for the agent as herd last read it: `0` when herdr reported none, NULL until the first reading, and after a restored binding until the first reading at rest (section 5, "Finished turns") |
@@ -591,6 +591,8 @@ For the limits, a worker counts while its session is `starting` or `live` and it
 ## 5. Sessions
 
 herdd creates a session row when it starts an agent, and when it first sees an agent it didn't start (with `role` NULL), which it binds at once. A plan note or a `plan.import` can also make a row, `lost`, for a planner or worker that ran before herd knew of it.
+
+You can adopt such an agent ([wire.md](wire.md) section 8, `session.adopt`): while its row is `live` and bound, it can become a planner, a worker or a desk in place. The row keeps its id, pane and terminal and gets the role, with its plan or item, and the agent's herdr name. Its `perm` stays NULL, since herd gave it no flags. A binding herd took for restored becomes herd's own with a new `session.bound`, so `bound_by_herd` holds for the row from then on, as for a session herd started. A planner becomes its plan's planner, and a worker's `todo` item goes to `running`, as when a worker herd started goes live.
 
 ### Session states
 

@@ -153,6 +153,17 @@ Cursor's `stop` hook can hand the agent a follow-up message, but herd can't use 
 - herd looks again in the background, after your note. If herdd stops before then, nothing it
   parked is filed again, and the next incident or news starts it over.
 
+### Adopted agents
+
+- herd started an adopted agent with none of its flags: no hooks, no contract flag, no
+  sandbox, and herd doesn't know its permission mode. herd's messages reach it by typing, under
+  the usual typing rules, and Claude Code's hooks don't carry them. Restart it on the board to
+  give it herd's flags; that needs the harness's session id, which herd has only when herdr
+  reports it.
+- The agent keeps the name herdr lists it under. One herdr lists without a name gets the name
+  herd gives the role, through herdr. If you rename it in herdr afterwards, or another agent
+  takes its pane, herd treats the session as replaced, as for any session it started.
+
 ### herdr restarts
 
 A live handoff (`herdr update --handoff`) keeps every agent running but gives each pane a new

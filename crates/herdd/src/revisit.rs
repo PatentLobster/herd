@@ -120,6 +120,7 @@ fn herdd(cause: &str) -> Caller {
         ctx_mismatch: false,
         rule: None,
         cause: Some(cause.to_string()),
+        pane: None,
     }
 }
 

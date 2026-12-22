@@ -19,6 +19,9 @@ pub(crate) struct Caller {
     /// The `rule.exec` command whose program made this call (its `HERD_RULE_RUN` token):
     /// the cause of what the call files, so no rule fires on it (C5).
     pub(crate) cause: Option<String>,
+    /// The herdr pane a socket caller named in its context (`HERDR_PANE_ID`). `herd
+    /// register` from the pane of an agent herd did not start files its adoption with it.
+    pub(crate) pane: Option<String>,
 }
 
 impl Caller {
@@ -30,6 +33,7 @@ impl Caller {
             ctx_mismatch: false,
             rule: None,
             cause: None,
+            pane: None,
         }
     }
 
@@ -42,6 +46,7 @@ impl Caller {
             ctx_mismatch: false,
             rule: Some(id.to_string()),
             cause: None,
+            pane: None,
         }
     }
 
@@ -55,6 +60,7 @@ impl Caller {
             ctx_mismatch: false,
             rule: None,
             cause: None,
+            pane: None,
         }
     }
 
