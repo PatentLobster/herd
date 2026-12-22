@@ -299,6 +299,35 @@ suggests a restart on the board. A session that ran in a sandbox, or whose lane 
 waits instead: herd holds it, types nothing into it, and restarts it in its sandbox. The restart
 runs by itself where the lane's light allows it, and waits on Home otherwise.
 
+### Adopting an agent you started yourself
+
+An agent you started in herdr yourself is not herd's: herd shows it on the board and never
+types into it. To hand it to herd, adopt it as a planner, a worker or your desk. It keeps
+running in its pane, with its conversation; nothing restarts.
+
+Say you started Claude Code in a pane to think about a plan, and now want it as that plan's
+planner. In its pane, have it run:
+
+```sh
+herd register demo            # or: herd adopt --plan demo
+```
+
+The plan is registered at once. The adoption waits for your approval on Home (exit 8). From your
+own terminal, name the agent by its pane or session id: `herd adopt w2:p3 --item demo/3b`. On
+the board, **Adopt…** in the agent's panel runs at once.
+
+Once you approve, herd writes the planner's contract and types ``Run `herd contract` and follow
+it.`` into the pane when its composer is empty. From then on it is herd's planner: `herd whoami`
+in that pane says so, and its news, wakes, nudges, take over and close work as for a planner
+herd started.
+
+Some agents can't be adopted. herdr has to list the agent with a name, since herd finds the
+agents it types into by name. The harness has to take the role: Codex, Pi and Cursor can't be
+planners or desks. A plan with a live planner, an item with a live worker, and a second desk are
+refused. So is a worker for an item in a dim or dark lane: such a worker runs in herd's sandbox,
+so `herd spawn` the item instead. What an adopted agent lacks until you restart it is in
+[Limits](limits.md#adopted-agents).
+
 ## Close a session
 
 ```sh

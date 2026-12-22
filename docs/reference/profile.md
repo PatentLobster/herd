@@ -1095,6 +1095,7 @@ Everything herd prints or types to an agent comes from `templates/`, filled with
 | `prompts/pr-<task>.md`, routine prompts | PR sessions and routines | `{repo}`, `{pr}`, `{branch}`, `{worktree}`, `{item}` |
 | `nudges/<name>.txt` | the `ci`, `conflict`, `comments`, `continue` and `report` nudges | `{item}`, `{pr}` |
 | `nudges/pointer.txt` | the wake line | none; one line of at most 120 characters |
+| `nudges/adopted.txt` | the line herd types into an agent it adopted ([wire.md](wire.md) section 8, `session.adopt`) | none |
 | `sandbox/<harness>.json` | the harness's sandbox settings in a dim or dark lane ("Sandbox" below) | `{cwd}`, `{herd_home}`, `{socket}`, `{spool_dir}`, `{git_common_dir}` |
 | `brief.md` | the desk brief beside the digest ("The desk brief" below) | `{day}`, `{digest}`, `{digest_file}` |
 
@@ -1425,7 +1426,7 @@ profiles/example/
   templates/contracts/{planner,worker,reviewer,desk,routine}.md
   templates/contracts/fragments/{pr_flow,direct_flow,research_flow,peer_shortcut}.md
   templates/contracts/fragments/wait/{claude,codex}.md
-  templates/nudges/{pointer,ci,conflict,comments,continue,report}.txt
+  templates/nudges/{pointer,ci,conflict,comments,continue,report,adopted}.txt
   templates/prompts/{worker,planner,reviewer,desk,pr-ci,pr-conflict,pr-comments}.md
   templates/sandbox/{claude,codex,pi,cursor}.json
   templates/brief.md

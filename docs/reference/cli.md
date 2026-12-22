@@ -25,6 +25,7 @@
 | | [`herd take-over`](#herd-take-over) | hold a session so you can work in its pane |
 | | [`herd hand-back`](#herd-hand-back) | give a held session back to herd |
 | | [`herd guard`](#herd-guard) | make every act on a session wait for your click, or not |
+| | [`herd adopt`](#herd-adopt) | make an agent you started yourself a planner, worker or desk |
 | Inside a session | [`herd whoami`](#herd-whoami) | who herdd thinks is calling |
 | | [`herd contract`](#herd-contract) | print a role contract |
 | | [`herd milestone`](#herd-milestone) | report `draft`, `blocked`, `unblocked` or `ready` |
@@ -132,6 +133,8 @@ herd register PLAN [--create [--title T]] [--name N]
 ```
 
 Makes the calling session the plan's planner. `--create` creates the plan first if it does not exist; without it, a plan herd doesn't have is not found (exit 5). If the plan already has a live planner, the change waits for your approval. From your own shell it only creates the plan, with no planner. `--name` is accepted and changes nothing.
+
+Run in the pane of an agent herd didn't start, it also asks to adopt that agent as the plan's planner ([`herd adopt`](#herd-adopt)). The plan is registered at once; the adoption waits for your approval on the board (exit 8). When the adoption is refused, herd says why and the registration still stands.
 
 #### herd plan
 
@@ -375,6 +378,18 @@ herd guard SESSION free|guarded [--dry-run]
 Sets a session's guard mode while you don't hold it. `guarded` runs at once: every act on the session then waits for your click on the board, whatever its level. `free` lets herd act on it at its levels again, and from your shell it waits for your approval (exit 8). A held session's mode is set by the hand back (exit 6).
 
 Only you send `take-over`, `hand-back` and `guard`, from your shell or on the board. From inside a session they are refused (exit 3).
+
+#### herd adopt
+
+```text
+herd adopt [SESSION|PANE] (--plan PLAN | --item PLAN/KEY | --desk) [--dry-run]
+```
+
+Makes an agent herd didn't start one of herd's own, in place: the planner of `PLAN`, the worker of an item, or your desk. Name it by its session id or its herdr pane; without either, it is the agent in the pane you run it in, and outside a pane that is bad arguments (exit 2). Give exactly one of `--plan`, `--item` and `--desk`.
+
+The agent keeps running. herd writes its contract and types ``Run `herd contract` and follow it.`` once its composer is empty. From then on herd treats it as one it started, except that it has none of herd's flags: no hooks, no contract flag, no sandbox, and an unknown permission mode. Restarting it on the board (`session.restart`) starts it again with herd's flags ([limits.md](../guide/limits.md)).
+
+From your shell, or from the agent itself, it waits for your approval on the board (exit 8). On the board's **Adopt…** it runs at once. A session herd runs can't adopt anything (exit 3). It is refused when the agent is herd's already or not live (exit 6), when its harness can't take the role, such as Codex as a planner (exit 3), when herdr lists it without a name (exit 6: name it in herdr first), when the plan already has a live planner, the item a live worker, or you a live desk (exit 6), and for an item in a dim or dark lane, whose worker needs herd's sandbox (exit 6: `herd spawn` it instead). [wire.md](wire.md) section 8, `session.adopt`, has every check.
 
 ## 3. Agents, the board, policy and the daemon
 
