@@ -13,6 +13,7 @@
 #![warn(missing_docs)]
 
 mod ack_edit;
+mod adopt;
 mod backup;
 mod board_api;
 mod breakers;
@@ -323,6 +324,19 @@ pub struct HerdrLayout {
     pub workspaces: Vec<LayoutWorkspace>,
 }
 
+/// The agent herdr lists in a pane, as `session.adopt` reads it (wire.md section 8).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct PaneAgent {
+    /// herdr's name of the agent; None when herdr lists it without one.
+    pub name: Option<String>,
+    /// The harness its kind maps to (`unknown` for an agent without a kind).
+    pub harness: String,
+    /// The harness's own session id herdr reports for it.
+    pub session_id: Option<String>,
+    /// The harness's session file herdr reports for it.
+    pub session_path: Option<String>,
+}
+
 /// The future of [`ObserverPort::peek`].
 pub type PeekFuture = Pin<Box<dyn Future<Output = Option<String>> + Send>>;
 
@@ -336,6 +350,11 @@ pub trait ObserverPort: Send + Sync {
     fn resync(&self);
     /// The last poll lists an agent of `harness` in `pane`.
     fn agent_in_pane(&self, pane: &str, harness: &str) -> bool;
+    /// The agent the last poll lists in `pane` on `terminal`; None when it lists none there.
+    fn pane_agent(&self, pane: &str, terminal: &str) -> Option<PaneAgent> {
+        let _ = (pane, terminal);
+        None
+    }
     /// The geometry of the last snapshot, while connected (`layout.get`). It comes from the
     /// snapshot the observer reads anyway, never from `pane.layout`.
     fn layout(&self) -> Option<HerdrLayout> {

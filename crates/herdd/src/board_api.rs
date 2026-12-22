@@ -14,7 +14,7 @@ use herd_profile::{ack, diff};
 use herd_protocol::kinds::{Ack, AckFile};
 use herd_protocol::types::*;
 use herd_protocol::{
-    format_ms, CommandKind, CommandStatus, ErrorBody, ErrorCode, GuardMode, Ms, SessionState,
+    format_ms, CommandKind, CommandStatus, ErrorBody, ErrorCode, GuardMode, Ms, Role, SessionState,
 };
 use herd_store::model::{CommandFilter, SessionFilter, SessionMarks};
 use serde_json::Value;
@@ -163,6 +163,31 @@ pub(crate) async fn sessions_list(
                 w.delivery = o.delivery.clone();
                 if let Some(why) = &o.focus_refused {
                     w.unavailable.insert("pane.focus".into(), why.clone());
+                }
+            }
+            // A live agent herd did not start: what `session.adopt` may make it, and
+            // `no_name` while herdr lists it without a name (herd types only into agents
+            // it finds by name).
+            if let (None, SessionState::Live, Some(pane), Some(terminal)) =
+                (&s.role, s.state, &s.pane_id, &s.terminal_id)
+            {
+                let roles = [Role::Planner, Role::Worker, Role::Desk];
+                let m = profile.manifests.get(&s.harness);
+                w.adopt_roles = Some(
+                    roles
+                        .iter()
+                        .filter(|r| m.is_some_and(|m| m.roles.contains(r)))
+                        .map(|r| r.as_str().to_string())
+                        .collect(),
+                );
+                let agent = shared.observer().and_then(|o| o.pane_agent(pane, terminal));
+                let name = match agent {
+                    Some(a) => a.name,
+                    None => s.name.clone(),
+                };
+                if name.is_none() {
+                    w.unavailable
+                        .insert(CommandKind::SessionAdopt.as_str().into(), "no_name".into());
                 }
             }
             w

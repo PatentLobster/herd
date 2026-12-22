@@ -157,6 +157,7 @@ fn herdd() -> Caller {
         ctx_mismatch: false,
         rule: None,
         cause: None,
+        pane: None,
     }
 }
 

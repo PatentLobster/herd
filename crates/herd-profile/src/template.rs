@@ -798,7 +798,7 @@ pub fn render_branch(
 /// path that is no template herd knows.
 pub fn allowed_vars(rel: &str) -> Option<&'static [&'static str]> {
     Some(match rel {
-        "primer.md" | "nudges/pointer.txt" => &[],
+        "primer.md" | "nudges/pointer.txt" | "nudges/adopted.txt" => &[],
         r if r.starts_with("contracts/") && r.ends_with(".md") => CONTRACT_VARS,
         r if r.starts_with("nudges/") && r.ends_with(".txt") => NUDGE_VARS,
         "prompts/reviewer.md" => REVIEWER_PROMPT_VARS,
@@ -1026,6 +1026,7 @@ pub const REQUIRED: &[&str] = &[
     "nudges/comments.txt",
     "nudges/continue.txt",
     "nudges/report.txt",
+    "nudges/adopted.txt",
     "prompts/worker.md",
     "prompts/planner.md",
     "prompts/reviewer.md",

@@ -16,9 +16,9 @@ use herd_protocol::CommandKind;
 use herdd::term::{ControlFuture, TermControl, TermEvent, TermFrame, TermSize, WatchFuture};
 use herdd::{
     CheckFuture, EngineFactory, EngineInput, Engines, ExecutorPort, HerdrLayout, HerdrTarget,
-    HerdrView, LevelFuture, ObserverPort, PeekFuture,
+    HerdrView, LevelFuture, ObserverPort, PaneAgent, PeekFuture,
 };
-use herdr_client::{AgentInfo, Client, PaneReadParams};
+use herdr_client::{AgentInfo, AgentSessionRefKind, Client, PaneReadParams};
 use serde_json::{Map, Value};
 use tokio::sync::watch;
 
@@ -249,6 +249,26 @@ impl ObserverPort for ObsPort {
     }
     fn agent_in_pane(&self, pane: &str, harness: &str) -> bool {
         self.obs.agent_in_pane(pane, harness)
+    }
+    fn pane_agent(&self, pane: &str, terminal: &str) -> Option<PaneAgent> {
+        let (a, harness) = self.obs.agent_on(terminal)?;
+        if a.pane_id != pane {
+            return None;
+        }
+        let (mut session_id, mut session_path) = (None, None);
+        if let Some(r) = &a.agent_session {
+            match r.kind {
+                AgentSessionRefKind::Id => session_id = Some(r.value.clone()),
+                AgentSessionRefKind::Path => session_path = Some(r.value.clone()),
+                _ => {}
+            }
+        }
+        Some(PaneAgent {
+            name: a.name.clone().filter(|n| !n.is_empty()),
+            harness,
+            session_id,
+            session_path,
+        })
     }
     fn layout(&self) -> Option<HerdrLayout> {
         self.obs.layout().map(|l| layout_of(&l))

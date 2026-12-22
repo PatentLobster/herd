@@ -64,6 +64,7 @@ async fn derive_actor(shared: &Shared, ctx: Option<&Ctx>, channel: Channel) -> C
         ctx_mismatch: false,
         rule: None,
         cause: None,
+        pane: ctx.and_then(|c| c.pane.clone()),
     };
     let Some(ctx) = ctx else { return local };
     let ctx_session = ctx
@@ -96,6 +97,7 @@ async fn derive_actor(shared: &Shared, ctx: Option<&Ctx>, channel: Channel) -> C
                 ctx_mismatch: false,
                 rule: None,
                 cause: None,
+                pane: Some(pane),
             },
         };
     }
@@ -121,6 +123,7 @@ async fn derive_actor(shared: &Shared, ctx: Option<&Ctx>, channel: Channel) -> C
                             ctx_mismatch: false,
                             rule: None,
                             cause: None,
+                            pane: Some(pane),
                         };
                     }
                 }
@@ -1148,42 +1151,8 @@ async fn contract_preview(
     let ctx = shared
         .store
         .read(move |v| {
-            let mut ctx = ContractCtx::new("preview", &h2, r, "preview");
-            if let Some(pl) = &plan {
-                let Some(row) = v.plan(pl)? else {
-                    return Ok(Err(ErrorBody::new(
-                        ErrorCode::NotFound,
-                        format!("no plan {pl}"),
-                    )
-                    .detail("plan", pl.clone())));
-                };
-                ctx.plan = Some(pl.clone());
-                ctx.plan_title = Some(row.title.clone()).filter(|t| !t.is_empty());
-                if let Some(ps) = row.planner_session_id {
-                    if let Some(planner) = v.session(&ps)? {
-                        ctx.planner_name = planner.name;
-                        ctx.planner_harness = Some(planner.harness);
-                    }
-                }
-            }
-            if let Some(i) = &item {
-                let Some(row) = v.item(i)? else {
-                    return Ok(Err(ErrorBody::new(
-                        ErrorCode::NotFound,
-                        format!("no item {i}"),
-                    )
-                    .detail("item", i.clone())));
-                };
-                ctx.item = Some(i.clone());
-                ctx.item_key = Some(row.key.clone());
-                ctx.item_title =
-                    template::title_for_agents(&row.title, &row.key, &row.extra.to_value());
-                ctx.done_rule = Some(row.done_rule.as_str().to_string());
-                ctx.repo = row.repo.clone();
-                ctx.note_path = row.note_path.clone();
-                ctx.branch = row.branch.clone();
-            }
-            Ok::<_, herd_store::Error>(Ok(ctx))
+            let ctx = ContractCtx::new("preview", &h2, r, "preview");
+            contract_ctx(v, ctx, plan.as_deref(), item.as_deref())
         })
         .await
         .map_err(store_error)??;
@@ -1201,6 +1170,52 @@ async fn contract_preview(
         "text": text,
         "preview": true,
     }))
+}
+
+/// The context a contract renders with, as herd-exec's `contract_ctx` builds it for a start:
+/// the plan's title and planner, and the item's key, title, done rule, repository, note and
+/// branch. A plan or an item that does not exist is `not_found`.
+pub(crate) fn contract_ctx(
+    v: &herd_store::View<'_>,
+    mut ctx: herd_profile::template::ContractCtx,
+    plan: Option<&str>,
+    item: Option<&str>,
+) -> herd_store::Result<Result<herd_profile::template::ContractCtx, ErrorBody>> {
+    use herd_profile::template;
+    if let Some(pl) = plan {
+        let Some(row) = v.plan(pl)? else {
+            return Ok(Err(ErrorBody::new(
+                ErrorCode::NotFound,
+                format!("no plan {pl}"),
+            )
+            .detail("plan", pl.to_string())));
+        };
+        ctx.plan = Some(pl.to_string());
+        ctx.plan_title = Some(row.title.clone()).filter(|t| !t.is_empty());
+        if let Some(ps) = row.planner_session_id {
+            if let Some(planner) = v.session(&ps)? {
+                ctx.planner_name = planner.name;
+                ctx.planner_harness = Some(planner.harness);
+            }
+        }
+    }
+    if let Some(i) = item {
+        let Some(row) = v.item(i)? else {
+            return Ok(Err(ErrorBody::new(
+                ErrorCode::NotFound,
+                format!("no item {i}"),
+            )
+            .detail("item", i.to_string())));
+        };
+        ctx.item = Some(i.to_string());
+        ctx.item_key = Some(row.key.clone());
+        ctx.item_title = template::title_for_agents(&row.title, &row.key, &row.extra.to_value());
+        ctx.done_rule = Some(row.done_rule.as_str().to_string());
+        ctx.repo = row.repo.clone();
+        ctx.note_path = row.note_path.clone();
+        ctx.branch = row.branch.clone();
+    }
+    Ok(Ok(ctx))
 }
 
 async fn session_report(
