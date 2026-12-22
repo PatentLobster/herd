@@ -69,6 +69,7 @@ pub const SKELETON_KINDS: &[CommandKind] = &[
     CommandKind::SessionTakeOver,
     CommandKind::SessionHandBack,
     CommandKind::SessionGuard,
+    CommandKind::SessionAdopt,
     CommandKind::SupervisorMode,
 ];
 
@@ -128,6 +129,7 @@ pub fn check_params(kind: CommandKind, params: &Map<String, Value>) -> Result<()
         CommandKind::SessionTakeOver => SessionTakeOver::from_map(p).map(drop),
         CommandKind::SessionHandBack => SessionHandBack::from_map(p).map(drop),
         CommandKind::SessionGuard => SessionGuard::from_map(p).map(drop),
+        CommandKind::SessionAdopt => SessionAdopt::from_map(p).map(drop),
         CommandKind::SupervisorMode => SupervisorSwitch::from_map(p).map(drop),
         CommandKind::RuleExec => RuleExec::from_map(p).map(drop),
         CommandKind::MessagePost => MessagePost::from_map(p).map(drop),
@@ -1599,6 +1601,60 @@ impl KindParams for SessionGuard {
     }
 }
 inherent!(SessionGuard);
+
+/// `session.adopt` (a loosening; wire.md section 8, "session.adopt"): herd takes an agent it
+/// did not start as its own, in place, with a role. `session` names the row herd keeps for the
+/// agent, or `pane` the herdr pane it runs in: exactly one. `role` is `planner` (with `plan`),
+/// `worker` (with `item`) or `desk`.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SessionAdopt {
+    /// The session id of the row herd keeps for the agent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub session: Option<String>,
+    /// The herdr pane the agent runs in.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pane: Option<String>,
+    /// `planner`, `worker` or `desk`.
+    pub role: Role,
+    /// The plan it plans; planner only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub plan: Option<String>,
+    /// The item it works on, `plan/key`; worker only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub item: Option<String>,
+}
+
+impl KindParams for SessionAdopt {
+    const KIND: CommandKind = CommandKind::SessionAdopt;
+    fn validate(&self) -> Result<(), ErrorBody> {
+        let k = Self::KIND;
+        match (&self.session, &self.pane) {
+            (Some(s), None) => check(k, "session", Some(s), ids::session_id)?,
+            (None, Some(p)) => herdr_id(k, "pane", p)?,
+            (Some(_), Some(_)) => return Err(bad(k, "pane", "give session or pane, not both")),
+            (None, None) => return Err(bad(k, "session", "give session or pane")),
+        }
+        match self.role {
+            Role::Planner | Role::Worker | Role::Desk => {}
+            _ => return Err(bad(k, "role", "planner, worker or desk")),
+        }
+        match (self.role, &self.plan) {
+            (Role::Planner, None) => return Err(bad(k, "plan", "a planner needs its plan")),
+            (Role::Planner, Some(p)) => check(k, "plan", Some(p), ids::plan_id)?,
+            (_, Some(_)) => return Err(bad(k, "plan", "only a planner names a plan")),
+            (_, None) => {}
+        }
+        match (self.role, &self.item) {
+            (Role::Worker, None) => return Err(bad(k, "item", "a worker needs its item")),
+            (Role::Worker, Some(i)) => check(k, "item", Some(i), |v| ids::item_id(v).map(drop))?,
+            (_, Some(_)) => return Err(bad(k, "item", "only a worker names an item")),
+            (_, None) => {}
+        }
+        Ok(())
+    }
+}
+inherent!(SessionAdopt);
 
 /// One hold a `lit.clear` names: its `id`, and what the caller read of it. Each of `source`,
 /// `reason`, `by` and `at` that is given must be what the hold says now, or the clear is

@@ -383,6 +383,49 @@ fn pane_focus_takes_a_session_or_a_pane() {
 }
 
 #[test]
+fn session_adopt_names_a_session_or_a_pane_and_what_the_role_needs() {
+    let s = "s_01J9ZQ5Y6X7W8V9T0S1R2Q3P4N";
+    let a: SessionAdopt = same(json!({"session": s, "role": "planner", "plan": "demo"}));
+    assert_eq!((a.role, a.plan.as_deref()), (Role::Planner, Some("demo")));
+    let a: SessionAdopt = same(json!({"pane": "w2:p3", "role": "worker", "item": "demo/3b"}));
+    assert_eq!(
+        (a.pane.as_deref(), a.item.as_deref()),
+        (Some("w2:p3"), Some("demo/3b"))
+    );
+    same::<SessionAdopt>(json!({"pane": "w2:p3", "role": "desk"}));
+    // Exactly one of session and pane.
+    refused::<SessionAdopt>(json!({"role": "desk"}), "session");
+    refused::<SessionAdopt>(
+        json!({"session": s, "pane": "w2:p3", "role": "desk"}),
+        "pane",
+    );
+    refused::<SessionAdopt>(json!({"session": "demo-3b", "role": "desk"}), "session");
+    refused::<SessionAdopt>(json!({"pane": "w2:p3\nrm", "role": "desk"}), "pane");
+    // Planner, worker and desk only, each with what it needs and nothing else.
+    refused::<SessionAdopt>(json!({"pane": "w2:p3", "role": "reviewer"}), "role");
+    refused::<SessionAdopt>(json!({"pane": "w2:p3", "role": "routine"}), "role");
+    refused::<SessionAdopt>(json!({"pane": "w2:p3", "role": "planner"}), "plan");
+    refused::<SessionAdopt>(json!({"pane": "w2:p3", "role": "worker"}), "item");
+    refused::<SessionAdopt>(
+        json!({"pane": "w2:p3", "role": "worker", "item": "3b"}),
+        "item",
+    );
+    refused::<SessionAdopt>(
+        json!({"pane": "w2:p3", "role": "desk", "plan": "demo"}),
+        "plan",
+    );
+    refused::<SessionAdopt>(
+        json!({"pane": "w2:p3", "role": "planner", "plan": "demo", "item": "demo/3b"}),
+        "item",
+    );
+    refused::<SessionAdopt>(
+        json!({"pane": "w2:p3", "role": "desk", "name": "x"}),
+        "name",
+    );
+    assert_eq!(CommandKind::SessionAdopt.class(), CommandClass::Loosen);
+}
+
+#[test]
 fn pane_move_swap_and_resize() {
     // The owner at the board moves, swaps and resizes herdr panes by their ids.
     let m: PaneMove = same(json!({"pane": "w2:p3", "tab": "w2:t1", "split": "right"}));

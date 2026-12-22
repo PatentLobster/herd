@@ -284,8 +284,11 @@ text_enum!(
     FactSource, "fact source" { Forge => "forge", Git => "git", Artifacts => "artifacts" }
 );
 text_enum!(
-    /// How herd knows an agent received its contract (data.md section 3).
-    ContractVia, "contract delivery" { Flag => "flag", Hook => "hook", Refetch => "refetch" }
+    /// How herd knows an agent received its contract (data.md section 3). `first_prompt`: the
+    /// line ``Run `herd contract` and follow it.`` that herd types into a session it adopted.
+    ContractVia, "contract delivery" {
+        Flag => "flag", Hook => "hook", Refetch => "refetch", FirstPrompt => "first_prompt",
+    }
 );
 text_enum!(
     /// Grant origin: an away window, or the switch of a lane (profile.md section 3).
@@ -428,7 +431,7 @@ text_enum!(
         GrantCreate => "grant.create", PolicyResume => "policy.resume", Ack => "ack",
         LitForce => "lit.force", LitClear => "lit.clear", LaneSwitch => "lane.switch",
         LaneSkip => "lane.skip", SessionTakeOver => "session.take_over", SessionHandBack => "session.hand_back",
-        SessionGuard => "session.guard",
+        SessionGuard => "session.guard", SessionAdopt => "session.adopt",
         SupervisorMode => "supervisor.mode",
     }
 );
@@ -457,6 +460,7 @@ impl CommandKind {
             | LaneSwitch
             | SessionHandBack
             | SessionGuard
+            | SessionAdopt
             | CommandKind::SupervisorMode => CommandClass::Loosen,
         }
     }
@@ -625,6 +629,8 @@ event_kinds!(
     SessionJudged => "session.judged",
     // The owner took a session over, and handed it back (wire.md section 8).
     SessionTakenOver => "session.taken_over", SessionHandedBack => "session.handed_back",
+    // herd adopted an agent it did not start: the row has a role now (wire.md section 8).
+    SessionAdopted => "session.adopted",
     // One wake of the supervisor and what it decided (profile.md section 6).
     SupervisorDecided => "supervisor.decided",
     // A decision card herd pushed to the owner's phone, and the answer that came back from

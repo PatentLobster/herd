@@ -1613,6 +1613,80 @@ impl<'a> Tx<'a> {
         })
     }
 
+    /// `session.adopt` (wire.md section 8): the `live`, bound row of an agent herd did not
+    /// start (no role) becomes herd's in place, after [`View::adoption_check`]. It gets the
+    /// role, its plan and item, herdr's name of the agent, `contract_via = first_prompt` and
+    /// the harness's own session reference when one is given and free; its permission mode
+    /// stays unknown. Appends `session.adopted`, and moves the session's consumer to it, so
+    /// its news starts there as a started session's starts at its `session.started`. A
+    /// binding herd took for restored (data.md section 5) is herd's from here: a new
+    /// `session.bound` without `restored`, for the same pane and terminal. A planner becomes
+    /// its plan's planner (`plan.registered`); a worker's `todo` item goes to `running`.
+    pub fn adopt_session(&mut self, id: &str, a: Adoption) -> Result<Session> {
+        self.op(|this| {
+            let (mut s, plan_id) = this.view.adoption_check(id, &a)?;
+            s.role = Some(a.role.as_str().to_string());
+            if a.name.is_some() {
+                s.name = a.name.clone();
+            }
+            s.plan_id = plan_id;
+            s.item_id = a.item.clone().filter(|_| a.role == Role::Worker);
+            s.contract_via = Some(ContractVia::FirstPrompt.as_str().to_string());
+            s.perm = None;
+            if s.harness_session_path.is_none() {
+                s.harness_session_path = a.harness_session_path.clone();
+            }
+            this.check_session_refs(s.plan_id.as_deref(), s.item_id.as_deref())?;
+            schema::session_update(this.view.conn, &s)?;
+            if !this.view.bound_by_herd(id)? {
+                this.emit(
+                    EventDraft::new(EventKind::SessionBound)
+                        .subject(session_subject(&s))
+                        .field("pane", json!(s.pane_id))
+                        .field("terminal", json!(s.terminal_id)),
+                )?;
+            }
+            let mut draft = EventDraft::new(EventKind::SessionAdopted)
+                .subject(session_subject(&s))
+                .field("role", a.role.as_str())
+                .field("name", json!(s.name))
+                .field("pane", json!(s.pane_id));
+            if let Some(p) = &s.plan_id {
+                draft = draft.field("plan", p.as_str());
+            }
+            if let Some(i) = &s.item_id {
+                draft = draft.field("item", i.as_str());
+            }
+            let adopted = this.emit(draft)?;
+            schema::consumer_save(
+                this.view.conn,
+                &s.id,
+                &this.view.ident.epoch,
+                adopted.seq,
+                this.now,
+            )?;
+            if s.harness_session_id.is_none() {
+                if let Some(hs) = &a.harness_session_id {
+                    if this.view.session_by_harness_id(&s.harness, hs)?.is_none() {
+                        this.report_harness_session(id, hs, Some("herdr"))?;
+                    }
+                }
+            }
+            match a.role {
+                Role::Planner => {
+                    if let Some(p) = &s.plan_id {
+                        this.set_planner(p, Some(id))?;
+                    }
+                }
+                Role::Worker => {
+                    this.start_item_run(id, None)?;
+                }
+                _ => {}
+            }
+            this.view.need_session(id)
+        })
+    }
+
     /// Applies the harness session id of a `session_start` report by the
     /// rules of data.md section 5.
     pub fn report_harness_session(

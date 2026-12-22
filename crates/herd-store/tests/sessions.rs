@@ -1588,3 +1588,183 @@ fn herd_holds_an_agent_herdr_restored_once_and_keeps_the_mode_it_started_in() {
     write("back");
     assert_eq!(read(), (true, true, false, Some(PermMode::Reviewed)));
 }
+
+/// An agent herd did not start, live and bound as herd-observe binds a new one.
+fn unmanaged(
+    f: &Fixture,
+    harness: &'static str,
+    terminal: &'static str,
+    pane: &'static str,
+) -> Session {
+    let s = start(&f.store, harness, None);
+    let id = s.id.clone();
+    f.store
+        .write(Origin::herdd(), move |tx| {
+            tx.bind_session(&id, terminal, pane, false)
+        })
+        .wait()
+        .unwrap()
+}
+
+fn adoption(role: Role, plan: Option<&str>, item: Option<&str>) -> Adoption {
+    Adoption {
+        role,
+        plan: plan.map(str::to_string),
+        item: item.map(str::to_string),
+        name: Some("spike".into()),
+        harness_session_id: None,
+        harness_session_path: None,
+    }
+}
+
+fn adopt(f: &Fixture, id: &str, a: Adoption) -> Result<Session, Error> {
+    let id = id.to_string();
+    f.store
+        .write(Origin::owner(), move |tx| tx.adopt_session(&id, a))
+        .wait()
+}
+
+#[test]
+fn an_adopted_agent_is_herds_in_place() {
+    let f = fixture();
+    f.seed();
+    let u = unmanaged(&f, "claude", "t1", "w1:p1");
+    let before = f.store.head();
+    let mut a = adoption(Role::Planner, Some("demo"), None);
+    a.harness_session_id = Some("hs-adopted".into());
+    let s = adopt(&f, &u.id, a).unwrap();
+    assert_eq!(s.role.as_deref(), Some("planner"));
+    assert_eq!(
+        (s.name.as_deref(), s.plan_id.as_deref()),
+        (Some("spike"), Some("demo"))
+    );
+    assert_eq!(s.contract_via.as_deref(), Some("first_prompt"));
+    assert_eq!(
+        (s.perm.as_deref(), s.harness_session_id.as_deref()),
+        (None, Some("hs-adopted"))
+    );
+    // Same pane, same terminal, and herd's own binding now.
+    assert_eq!(
+        (s.terminal_id.as_deref(), s.pane_id.as_deref()),
+        (Some("t1"), Some("w1:p1"))
+    );
+    let id = s.id.clone();
+    assert!(f.store.read(move |v| v.bound_by_herd(&id)).wait().unwrap());
+    let plan = f.store.read(|v| v.plan("demo")).wait().unwrap().unwrap();
+    assert_eq!(plan.planner_session_id.as_deref(), Some(s.id.as_str()));
+    let events: Vec<Event> = f
+        .all_events()
+        .into_iter()
+        .filter(|e| e.seq > before.seq)
+        .collect();
+    let adopted = events.iter().find(|e| e.kind == "session.adopted").unwrap();
+    assert_eq!(
+        adopted.payload.to_value(),
+        json!({"role": "planner", "name": "spike", "pane": "w1:p1", "plan": "demo"})
+    );
+    assert_eq!(adopted.session_id.as_deref(), Some(s.id.as_str()));
+    assert!(events.iter().any(|e| e.kind == "plan.registered"));
+    // Its news starts at its adoption, as a started session's starts at session.started.
+    let id = s.id.clone();
+    let c = f
+        .store
+        .read(move |v| v.consumer(&id))
+        .wait()
+        .unwrap()
+        .unwrap();
+    assert_eq!(c.seq, adopted.seq);
+    // Once herd's, there is nothing more to adopt.
+    assert_eq!(
+        precondition(adopt(&f, &s.id, adoption(Role::Desk, None, None))),
+        "state"
+    );
+}
+
+#[test]
+fn a_restored_binding_becomes_herds_and_a_worker_runs_its_item() {
+    let f = fixture();
+    f.seed();
+    let u = unmanaged(&f, "codex", "t1", "w1:p1");
+    // herdr came back: the same agent, bound again as restored.
+    let id = u.id.clone();
+    f.store
+        .write(Origin::herdd(), move |tx| {
+            tx.bind_session(&id, "t2", "w1:p1", true)
+        })
+        .wait()
+        .unwrap();
+    let s = adopt(&f, &u.id, adoption(Role::Worker, None, Some("demo/a"))).unwrap();
+    assert_eq!(
+        (s.plan_id.as_deref(), s.item_id.as_deref()),
+        (Some("demo"), Some("demo/a"))
+    );
+    let id = s.id.clone();
+    assert!(f.store.read(move |v| v.bound_by_herd(&id)).wait().unwrap());
+    let item = f.store.read(|v| v.item("demo/a")).wait().unwrap().unwrap();
+    assert_eq!(item.state, ItemState::Running);
+    // The item has its worker now: no second one is adopted for it.
+    let other = unmanaged(&f, "claude", "t3", "w1:p2");
+    let r = adopt(&f, &other.id, adoption(Role::Worker, None, Some("demo/a")));
+    assert_eq!(precondition(r), "in_use");
+}
+
+#[test]
+fn adoption_refuses_what_it_cannot_give() {
+    let f = fixture();
+    f.seed();
+    let u = unmanaged(&f, "claude", "t1", "w1:p1");
+    let head = f.store.head();
+    // No such plan or item.
+    let e = adopt(&f, &u.id, adoption(Role::Planner, Some("nope"), None)).unwrap_err();
+    assert!(matches!(e, Error::NotFound { what: "plan", .. }), "{e:?}");
+    let e = adopt(&f, &u.id, adoption(Role::Worker, None, Some("demo/zz"))).unwrap_err();
+    assert!(matches!(e, Error::NotFound { what: "item", .. }), "{e:?}");
+    // A role adoption never gives.
+    let e = adopt(&f, &u.id, adoption(Role::Reviewer, None, None)).unwrap_err();
+    assert!(matches!(e, Error::Rule(_)), "{e:?}");
+    // A row herd started.
+    let w = start(&f.store, "claude", Some(Role::Desk));
+    assert_eq!(
+        precondition(adopt(&f, &w.id, adoption(Role::Desk, None, None))),
+        "state"
+    );
+    // A row that is not live and bound.
+    let gone = start(&f.store, "claude", None);
+    assert_eq!(
+        precondition(adopt(&f, &gone.id, adoption(Role::Desk, None, None))),
+        "state"
+    );
+    assert_eq!(
+        f.store.head().seq,
+        head.seq + 2,
+        "only the two starts were written"
+    );
+    // A plan with a live planner, and a second desk.
+    let p = adopt(&f, &u.id, adoption(Role::Planner, Some("demo"), None)).unwrap();
+    let two = unmanaged(&f, "claude", "t2", "w1:p2");
+    let r = adopt(&f, &two.id, adoption(Role::Planner, Some("demo"), None));
+    assert_eq!(precondition(r), "in_use");
+    let d = start(&f.store, "claude", Some(Role::Desk));
+    let did = d.id.clone();
+    f.store
+        .write(Origin::herdd(), move |tx| {
+            tx.bind_session(&did, "t3", "w1:p3", false)
+        })
+        .wait()
+        .unwrap();
+    assert_eq!(
+        precondition(adopt(&f, &two.id, adoption(Role::Desk, None, None))),
+        "in_use"
+    );
+    // A done item.
+    let pid = p.id.clone();
+    f.store
+        .write(Origin::owner(), move |tx| {
+            tx.end_session(&pid, SessionEnd::Exited, "closed")?;
+            tx.transition_item("demo/pr", ItemState::Closed, "owner", Default::default())
+        })
+        .wait()
+        .unwrap();
+    let r = adopt(&f, &two.id, adoption(Role::Worker, None, Some("demo/pr")));
+    assert_eq!(precondition(r), "state");
+}
