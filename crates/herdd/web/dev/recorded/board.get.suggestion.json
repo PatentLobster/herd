@@ -1,0 +1,79 @@
+{
+ "label": "board.get.suggestion",
+ "method": "board.get",
+ "params": {},
+ "response": {
+  "id": "r33",
+  "result": {
+   "cursor": "ff6bda35:41",
+   "profile": "example",
+   "paused": false,
+   "away_until": null,
+   "herdr": "connected",
+   "forge": "ok",
+   "web_session": true,
+   "sections": {
+    "needs_you": [
+     {
+      "key": "command:c_01M8MJAX0DG5GHJRABYXNSAZ86",
+      "why": "suggestion",
+      "text": "level click: waiting for the owner",
+      "session": {
+       "id": "s_01M8MJAX0NTQ7R488RV40QZF1R"
+      },
+      "item": null,
+      "commands": [
+       {
+        "id": "c_01M8MJAX0DG5GHJRABYXNSAZ86",
+        "kind": "session.start",
+        "level": "click"
+       }
+      ]
+     }
+    ],
+    "notices": [],
+    "safe_to_close": [],
+    "finished": [],
+    "working": [],
+    "stale": [],
+    "idle": []
+   },
+   "orphans": [],
+   "plans": [
+    {
+     "id": "adhoc",
+     "title": "Ad hoc",
+     "state": "active",
+     "planner": null,
+     "counts": {
+      "blocked": 0,
+      "closed": 0,
+      "done": 0,
+      "draft": 0,
+      "ready": 0,
+      "running": 0,
+      "todo": 0
+     },
+     "startable": []
+    },
+    {
+     "id": "demo",
+     "title": "",
+     "state": "active",
+     "planner": null,
+     "counts": {
+      "blocked": 0,
+      "closed": 0,
+      "done": 0,
+      "draft": 0,
+      "ready": 0,
+      "running": 0,
+      "todo": 0
+     },
+     "startable": []
+    }
+   ],
+   "unseen": 0
+  }
+ }
+}

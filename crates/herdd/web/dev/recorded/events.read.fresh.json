@@ -1,0 +1,126 @@
+{
+ "label": "events.read.fresh",
+ "method": "events.read",
+ "params": {
+  "since": "0",
+  "limit": 250
+ },
+ "response": {
+  "id": "r11",
+  "result": {
+   "events": [
+    {
+     "id": "0000feed.2d9fdcce.1",
+     "cursor": "2d9fdcce:1",
+     "ts": "2026-11-29T11:28:35.611Z",
+     "profile": "example",
+     "kind": "herdd.started",
+     "actor": {
+      "kind": "herdd",
+      "id": ""
+     },
+     "channel": "internal",
+     "cause": null,
+     "subject": {},
+     "payload": {
+      "api": 0,
+      "daemon": "0.1.0",
+      "epoch": "2d9fdcce",
+      "new_epoch": true,
+      "rev": 3
+     }
+    },
+    {
+     "id": "0000feed.2d9fdcce.2",
+     "cursor": "2d9fdcce:2",
+     "ts": "2026-11-29T11:28:35.620Z",
+     "profile": "example",
+     "kind": "cmd.decided",
+     "actor": {
+      "kind": "herdd",
+      "id": ""
+     },
+     "channel": "internal",
+     "cause": "c_01M8KH0S94PJ37836GW582MCV4",
+     "subject": {},
+     "payload": {
+      "command": "c_01M8KH0S94PJ37836GW582MCV4",
+      "kind": "ack",
+      "reason": "profile files wait for the owner's acknowledgement",
+      "status": "suggested"
+     }
+    },
+    {
+     "id": "0000feed.2d9fdcce.3",
+     "cursor": "2d9fdcce:3",
+     "ts": "2026-11-29T11:28:35.620Z",
+     "profile": "example",
+     "kind": "notice.raised",
+     "actor": {
+      "kind": "herdd",
+      "id": ""
+     },
+     "channel": "internal",
+     "cause": "c_01M8KH0S94PJ37836GW582MCV4",
+     "subject": {},
+     "payload": {
+      "kind": "ack",
+      "text": "profile files wait for acknowledgement: policy.toml, profile.toml, rules.toml, templates/contracts/desk.md, templates/contracts/fragments/direct_flow.md, templates/contracts/fragments/peer_shortcut.md, templates/contracts/fragments/pr_flow.md, templates/contracts/fragments/research_flow.md, templates/contracts/fragments/wait/claude.md, templates/contracts/fragments/wait/codex.md, templates/contracts/planner.md, templates/contracts/reviewer.md, templates/contracts/routine.md, templates/contracts/worker.md, templates/nudges/ci.txt, templates/nudges/comments.txt, templates/nudges/conflict.txt, templates/nudges/continue.txt, templates/nudges/pointer.txt, templates/nudges/report.txt, templates/primer.md, templates/prompts/desk.md, templates/prompts/planner.md, templates/prompts/pr-ci.md, templates/prompts/pr-comments.md, templates/prompts/pr-conflict.md, templates/prompts/reviewer.md, templates/prompts/worker.md"
+     }
+    },
+    {
+     "id": "0000feed.2d9fdcce.4",
+     "cursor": "2d9fdcce:4",
+     "ts": "2026-11-29T11:28:35.621Z",
+     "profile": "example",
+     "kind": "config.loaded",
+     "actor": {
+      "kind": "herdd",
+      "id": ""
+     },
+     "channel": "internal",
+     "cause": null,
+     "subject": {},
+     "payload": {
+      "acknowledged": false,
+      "errors": [],
+      "ok": true,
+      "pending": [
+       "policy.toml",
+       "profile.toml",
+       "rules.toml",
+       "templates/contracts/desk.md",
+       "templates/contracts/fragments/direct_flow.md",
+       "templates/contracts/fragments/peer_shortcut.md",
+       "templates/contracts/fragments/pr_flow.md",
+       "templates/contracts/fragments/research_flow.md",
+       "templates/contracts/fragments/wait/claude.md",
+       "templates/contracts/fragments/wait/codex.md",
+       "templates/contracts/planner.md",
+       "templates/contracts/reviewer.md",
+       "templates/contracts/routine.md",
+       "templates/contracts/worker.md",
+       "templates/nudges/ci.txt",
+       "templates/nudges/comments.txt",
+       "templates/nudges/conflict.txt",
+       "templates/nudges/continue.txt",
+       "templates/nudges/pointer.txt",
+       "templates/nudges/report.txt",
+       "templates/primer.md",
+       "templates/prompts/desk.md",
+       "templates/prompts/planner.md",
+       "templates/prompts/pr-ci.md",
+       "templates/prompts/pr-comments.md",
+       "templates/prompts/pr-conflict.md",
+       "templates/prompts/reviewer.md",
+       "templates/prompts/worker.md"
+      ]
+     }
+    }
+   ],
+   "next": "2d9fdcce:4",
+   "head": "2d9fdcce:4",
+   "more": false
+  }
+ }
+}

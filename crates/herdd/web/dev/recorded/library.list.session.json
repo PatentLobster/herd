@@ -1,0 +1,54 @@
+{
+ "label": "library.list.session",
+ "method": "library.list",
+ "params": {
+  "session": "s_01MACFX6X158ZQD6FHE6RYPGN3"
+ },
+ "response": {
+  "id": "r213",
+  "result": {
+   "available": true,
+   "why": null,
+   "content_origin": "http://localhost:56317",
+   "links_base": "http://localhost:56317",
+   "categories": [
+    "designs",
+    "notes",
+    "plans",
+    "probe",
+    "reviews"
+   ],
+   "artifacts": [
+    {
+     "path": "reviews/worker-notes",
+     "category": "reviews",
+     "slug": "worker-notes",
+     "title": "Worker notes",
+     "description": "",
+     "updated": "2026-11-28T08:00:00Z",
+     "created": "2026-11-28T08:00:00Z",
+     "has_page": true,
+     "url": "http://localhost:56317/a/reviews/worker-notes/",
+     "thumb": "/api/thumb/reviews/worker-notes?v=1797863181687",
+     "thumb_state": "ready",
+     "session": {
+      "id": "c1d2-worker-3333",
+      "harness": "claude",
+      "herd": "s_01MACFX6X158ZQD6FHE6RYPGN3",
+      "resume": "cd '/work/repos' && claude --resume c1d2-worker-3333"
+     },
+     "live_session": {
+      "id": "s_01MACFX6X158ZQD6FHE6RYPGN3",
+      "name": "demo-3b",
+      "role": "worker",
+      "state": "live"
+     },
+     "version": 0,
+     "author": null,
+     "comment_count": 0
+    }
+   ],
+   "skipped": 0
+  }
+ }
+}

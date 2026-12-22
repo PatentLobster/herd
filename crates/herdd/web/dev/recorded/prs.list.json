@@ -1,0 +1,83 @@
+{
+ "label": "prs.list",
+ "method": "prs.list",
+ "params": {},
+ "response": {
+  "id": "r21",
+  "result": {
+   "prs": [
+    {
+     "repo": "example-org/app",
+     "number": 12,
+     "url": "https://github.com/example-org/app/pull/12",
+     "title": "Change 12",
+     "branch": "example-user/acme-12-change",
+     "base": "main",
+     "draft": false,
+     "state": "open",
+     "head": "9f2c1ab0000000000000000000000000000000aa",
+     "checks": {
+      "failed": [
+       "build"
+      ],
+      "state": "failure"
+     },
+     "mergeable": "yes",
+     "behind": false,
+     "review": "none",
+     "threads": {
+      "unresolved": 0,
+      "counted": null
+     },
+     "created_at": "2026-11-27T09:00:00Z",
+     "updated_at": "2026-11-27T09:30:00Z",
+     "additions": 10,
+     "deletions": 2,
+     "author": "example-user",
+     "ticket": "ACME-12",
+     "need": "action",
+     "item": null,
+     "session": null,
+     "commands": []
+    },
+    {
+     "repo": "example-org/app",
+     "number": 13,
+     "url": "https://github.com/example-org/app/pull/13",
+     "title": "Change 13",
+     "branch": "example-user/acme-13-change",
+     "base": "main",
+     "draft": false,
+     "state": "open",
+     "head": "9f2c1ab0000000000000000000000000000000aa",
+     "checks": {
+      "failed": [],
+      "state": "success"
+     },
+     "mergeable": "yes",
+     "behind": false,
+     "review": "approved",
+     "threads": {
+      "unresolved": 0,
+      "counted": null
+     },
+     "created_at": "2026-11-27T09:00:00Z",
+     "updated_at": "2026-11-27T09:30:00Z",
+     "additions": 10,
+     "deletions": 2,
+     "author": "example-user",
+     "ticket": "ACME-13",
+     "need": "ready",
+     "item": null,
+     "session": null,
+     "commands": []
+    }
+   ],
+   "merged": [],
+   "fetched_at": "2026-11-29T11:28:36.316Z",
+   "forge": "ok",
+   "forge_why": null,
+   "host": "github.com"
+  }
+ }
+}

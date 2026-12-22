@@ -1,0 +1,62 @@
+{
+ "label": "board.get.fresh",
+ "method": "board.get",
+ "params": {},
+ "response": {
+  "id": "r2",
+  "result": {
+   "cursor": "ff6bda35:4",
+   "profile": "example",
+   "paused": false,
+   "away_until": null,
+   "herdr": "off",
+   "forge": "off",
+   "forge_why": "no acknowledged profile",
+   "web_session": true,
+   "sections": {
+    "needs_you": [
+     {
+      "key": "command:c_01M8MJATMJP5J6X0Y7FFRMPWSN",
+      "why": "suggestion",
+      "text": "profile files wait for the owner's acknowledgement",
+      "session": null,
+      "item": null,
+      "commands": [
+       {
+        "id": "c_01M8MJATMJP5J6X0Y7FFRMPWSN",
+        "kind": "ack",
+        "level": null
+       }
+      ]
+     }
+    ],
+    "notices": [],
+    "safe_to_close": [],
+    "finished": [],
+    "working": [],
+    "stale": [],
+    "idle": []
+   },
+   "orphans": [],
+   "plans": [
+    {
+     "id": "adhoc",
+     "title": "Ad hoc",
+     "state": "active",
+     "planner": null,
+     "counts": {
+      "blocked": 0,
+      "closed": 0,
+      "done": 0,
+      "draft": 0,
+      "ready": 0,
+      "running": 0,
+      "todo": 0
+     },
+     "startable": []
+    }
+   ],
+   "unseen": 0
+  }
+ }
+}

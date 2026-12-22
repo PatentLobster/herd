@@ -1,0 +1,48 @@
+manifest = 0
+id = "cursor"
+display = "Cursor Agent"
+herdr_kind = "cursor"
+roles = ["worker", "reviewer", "routine"]     # planner and desk stay off: waits and restore untested
+notes = [
+  "Only mode `unattended` is offered: without --force the owner's own Cursor setting decides whether anything asks, and no start argument turns approvals on.",
+  "herdr runs `cursor-agent` from the pane's PATH, which may be another build than `agent`.",
+  "No contract flag: the contract arrives through the first prompt.",
+  "The owner's own Cursor hooks run in every herd-started session.",
+  "Every start rewrites Cursor's own configuration file.",
+]
+
+[probe]
+executable = "cursor-agent"                    # herdr's program for kind `cursor`
+version_args = ["--version"]
+tested = "=2026.09.02-c22c1a3"                 # the whole version, build hash included
+launcher_args = 2                              # `--use-system-ca` and the launcher's script
+
+[launch]
+args = ["--trust"]
+model_args = ["--model", "{model}"]            # optional: the account's default model works
+prompt = "type"
+cwd = "worker_cwd"
+ready_timeout_ms = 20000
+
+[contract]
+route = "first_prompt"
+
+[permissions]                                  # every role; no `ask` or `reviewed` key: not offered
+unattended = ["--force", "--sandbox", "disabled"]
+
+[session]
+id = "env"                                     # herdr's report is the second source
+id_env = "CURSOR_CONVERSATION_ID"
+id_format = "uuid"
+resume_args = ["--resume", "{harness_session}"]
+exit = { prompt = "/quit" }
+
+[wake]
+composer_read = "visible_ansi"
+composer_empty = ""                            # the crate's built-in set: one regex cannot hold it
+busy_read = "visible_ansi"
+composer_busy = ""
+deliver = "keys"                               # typed: a stop hook herd adds for one session runs only beside one of yours (limits.md)
+
+[hooks]
+dialect = "none"                               # no Cursor hook yet

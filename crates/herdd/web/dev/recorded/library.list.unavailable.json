@@ -1,0 +1,17 @@
+{
+ "label": "library.list.unavailable",
+ "method": "library.list",
+ "params": {},
+ "response": {
+  "id": "r12",
+  "result": {
+   "available": false,
+   "why": "no artifacts store: set [paths].artifacts_config in profile.toml",
+   "content_origin": null,
+   "links_base": null,
+   "categories": [],
+   "artifacts": [],
+   "skipped": 0
+  }
+ }
+}

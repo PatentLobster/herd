@@ -1,0 +1,46 @@
+{
+ "label": "policy.show.paused",
+ "method": "policy.show",
+ "params": {},
+ "response": {
+  "id": "r238",
+  "result": {
+   "paused": true,
+   "levels": {
+    "close.done": "suggest",
+    "dispatch.next": "suggest",
+    "merge": "off",
+    "nudge.ci": "suggest",
+    "nudge.comments": "suggest",
+    "nudge.conflict": "suggest",
+    "nudge.continue": "suggest",
+    "nudge.report": "suggest",
+    "pr_session.start": "click",
+    "review.start": "suggest",
+    "session.close": "click",
+    "session.restart": "suggest",
+    "session.start": "auto",
+    "session.wake": "click",
+    "worktree.remove": "suggest"
+   },
+   "grants": [],
+   "pending": [],
+   "away": {
+    "kinds": [
+     "nudge.ci",
+     "nudge.conflict",
+     "nudge.comments",
+     "nudge.continue",
+     "close.done",
+     "session.wake"
+    ],
+    "new_work": [
+     "dispatch.next"
+    ],
+    "max_hours": 16,
+    "until": null
+   },
+   "pause_reason": "lunch break"
+  }
+ }
+}

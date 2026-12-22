@@ -1,0 +1,174 @@
+{
+ "label": "sse.events",
+ "method": "GET /api/events",
+ "params": {
+  "Last-Event-ID": "<cursor>"
+ },
+ "response": [
+  {
+   "id": "2d9fdcce:59",
+   "event": "session.status",
+   "data": {
+    "id": "0000feed.2d9fdcce.59",
+    "cursor": "2d9fdcce:59",
+    "ts": "2026-11-29T11:29:05.981Z",
+    "profile": "example",
+    "kind": "session.status",
+    "actor": {
+     "kind": "herdd",
+     "id": ""
+    },
+    "channel": "internal",
+    "cause": null,
+    "subject": {
+     "plan": "demo",
+     "item": "demo/3b",
+     "session": "s_01M8KH0TZ554PPWWFEJ4CD3A47"
+    },
+    "payload": {
+     "status": "idle"
+    }
+   }
+  },
+  {
+   "id": "2d9fdcce:60",
+   "event": "signal.session.turn_done",
+   "data": {
+    "id": "0000feed.2d9fdcce.60",
+    "cursor": "2d9fdcce:60",
+    "ts": "2026-11-29T11:29:05.981Z",
+    "profile": "example",
+    "kind": "signal.session.turn_done",
+    "actor": {
+     "kind": "herdd",
+     "id": ""
+    },
+    "channel": "internal",
+    "cause": null,
+    "subject": {
+     "plan": "demo",
+     "item": "demo/3b",
+     "session": "s_01M8KH0TZ554PPWWFEJ4CD3A47"
+    },
+    "payload": {
+     "head": "1795951745981",
+     "incident": 3,
+     "source": "herd",
+     "subject": "session:s_01M8KH0TZ554PPWWFEJ4CD3A47"
+    }
+   }
+  },
+  {
+   "id": "2d9fdcce:61",
+   "event": "cmd.decided",
+   "data": {
+    "id": "0000feed.2d9fdcce.61",
+    "cursor": "2d9fdcce:61",
+    "ts": "2026-11-29T11:29:06.724Z",
+    "profile": "example",
+    "kind": "cmd.decided",
+    "actor": {
+     "kind": "herdd",
+     "id": ""
+    },
+    "channel": "internal",
+    "cause": "c_01M8KH1QN3N29HM0QZ9KWT516P",
+    "subject": {
+     "plan": "demo",
+     "session": "s_01M8KH0T3DDPT77FXB02BCDMDS"
+    },
+    "payload": {
+     "command": "c_01M8KH1QN3N29HM0QZ9KWT516P",
+     "kind": "session.wake",
+     "level": "click",
+     "reason": "level click: waiting for the owner",
+     "status": "suggested"
+    }
+   }
+  },
+  {
+   "id": "2d9fdcce:62",
+   "event": "session.status",
+   "data": {
+    "id": "0000feed.2d9fdcce.62",
+    "cursor": "2d9fdcce:62",
+    "ts": "2026-11-29T11:29:06.942Z",
+    "profile": "example",
+    "kind": "session.status",
+    "actor": {
+     "kind": "session",
+     "id": "s_01M8KH0T3DDPT77FXB02BCDMDS"
+    },
+    "channel": "socket",
+    "cause": null,
+    "subject": {
+     "plan": "demo",
+     "session": "s_01M8KH0T3DDPT77FXB02BCDMDS"
+    },
+    "payload": {
+     "blocked_kind": "question",
+     "status": "blocked",
+     "text": "Which file should the widget live in?"
+    }
+   }
+  },
+  {
+   "id": "2d9fdcce:63",
+   "event": "signal.session.blocked",
+   "data": {
+    "id": "0000feed.2d9fdcce.63",
+    "cursor": "2d9fdcce:63",
+    "ts": "2026-11-29T11:29:06.942Z",
+    "profile": "example",
+    "kind": "signal.session.blocked",
+    "actor": {
+     "kind": "session",
+     "id": "s_01M8KH0T3DDPT77FXB02BCDMDS"
+    },
+    "channel": "socket",
+    "cause": null,
+    "subject": {
+     "plan": "demo",
+     "session": "s_01M8KH0T3DDPT77FXB02BCDMDS"
+    },
+    "payload": {
+     "head": "1795951746942",
+     "incident": 4,
+     "source": "ask",
+     "subject": "session:s_01M8KH0T3DDPT77FXB02BCDMDS"
+    }
+   }
+  },
+  {
+   "id": "2d9fdcce:64",
+   "event": "message.posted",
+   "data": {
+    "id": "0000feed.2d9fdcce.64",
+    "cursor": "2d9fdcce:64",
+    "ts": "2026-11-29T11:29:06.947Z",
+    "profile": "example",
+    "kind": "message.posted",
+    "actor": {
+     "kind": "owner",
+     "id": ""
+    },
+    "channel": "web",
+    "cause": "c_01M8KH1QW3PK8FWE12M32KPN7Q",
+    "subject": {
+     "plan": "demo",
+     "item": "demo/3b",
+     "session": "s_01M8KH0TZ554PPWWFEJ4CD3A47"
+    },
+    "payload": {
+     "from": "owner",
+     "text": "The spec moved to docs/spec.md."
+    }
+   }
+  }
+ ],
+ "http": {
+  "status": 200,
+  "contentType": "text/event-stream",
+  "cacheControl": "no-store"
+ }
+}

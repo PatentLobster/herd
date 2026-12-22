@@ -1,0 +1,25 @@
+{
+ "label": "cmd.submit.grant_bad",
+ "method": "cmd.submit",
+ "params": {
+  "id": "c_01M8MJBS4GJKARDKC6WHCVNNV8",
+  "kind": "grant.create",
+  "params": {
+   "origin": "away",
+   "kinds": [
+    "session.close"
+   ],
+   "expires_at": "2026-11-29T23:11:18.928Z"
+  }
+ },
+ "response": {
+  "id": "r245",
+  "error": {
+   "code": "bad_request",
+   "message": "session.close is not in policy.toml [away] kinds or new_work",
+   "detail": {
+    "param": "kinds"
+   }
+  }
+ }
+}

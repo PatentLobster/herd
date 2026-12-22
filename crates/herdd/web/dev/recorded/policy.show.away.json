@@ -1,0 +1,59 @@
+{
+ "label": "policy.show.away",
+ "method": "policy.show",
+ "params": {},
+ "response": {
+  "id": "r248",
+  "result": {
+   "paused": false,
+   "levels": {
+    "close.done": "auto",
+    "dispatch.next": "suggest",
+    "merge": "off",
+    "nudge.ci": "auto",
+    "nudge.comments": "suggest",
+    "nudge.conflict": "suggest",
+    "nudge.continue": "suggest",
+    "nudge.report": "suggest",
+    "pr_session.start": "click",
+    "review.start": "suggest",
+    "session.close": "click",
+    "session.restart": "suggest",
+    "session.start": "auto",
+    "session.wake": "click",
+    "worktree.remove": "suggest"
+   },
+   "grants": [
+    {
+     "id": "c_01M8MJBS4GTF3ATM4SAQS18AQ7",
+     "origin": "away",
+     "kinds": [
+      "nudge.ci",
+      "close.done"
+     ],
+     "level": "auto",
+     "plan": null,
+     "repo": null,
+     "created_at": "2026-11-29T21:11:18.928Z",
+     "expires_at": "2026-11-29T23:11:18.928Z"
+    }
+   ],
+   "pending": [],
+   "away": {
+    "kinds": [
+     "nudge.ci",
+     "nudge.conflict",
+     "nudge.comments",
+     "nudge.continue",
+     "close.done",
+     "session.wake"
+    ],
+    "new_work": [
+     "dispatch.next"
+    ],
+    "max_hours": 16,
+    "until": "2026-11-29T23:11:18.928Z"
+   }
+  }
+ }
+}

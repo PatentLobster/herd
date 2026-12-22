@@ -1,0 +1,209 @@
+{
+ "label": "events.read.session",
+ "method": "events.read",
+ "params": {
+  "since": "2d9fdcce:0",
+  "session": "s_01M8KH0TZ554PPWWFEJ4CD3A47",
+  "limit": 250
+ },
+ "response": {
+  "id": "r231",
+  "result": {
+   "events": [
+    {
+     "id": "0000feed.2d9fdcce.50",
+     "cursor": "2d9fdcce:50",
+     "ts": "2026-11-29T11:28:37.350Z",
+     "profile": "example",
+     "kind": "cmd.decided",
+     "actor": {
+      "kind": "session",
+      "id": "s_01M8KH0T3DDPT77FXB02BCDMDS"
+     },
+     "channel": "socket",
+     "cause": "c_01M8KH0TYYTF4DDJERRDTZZV2Q",
+     "subject": {
+      "plan": "demo",
+      "item": "demo/3b",
+      "session": "s_01M8KH0TZ554PPWWFEJ4CD3A47"
+     },
+     "payload": {
+      "by": "s_01M8KH0T3DDPT77FXB02BCDMDS",
+      "command": "c_01M8KH0TYYTF4DDJERRDTZZV2Q",
+      "kind": "session.start",
+      "level": "auto",
+      "status": "approved"
+     }
+    },
+    {
+     "id": "0000feed.2d9fdcce.51",
+     "cursor": "2d9fdcce:51",
+     "ts": "2026-11-29T11:28:37.350Z",
+     "profile": "example",
+     "kind": "session.started",
+     "actor": {
+      "kind": "herdd",
+      "id": ""
+     },
+     "channel": "internal",
+     "cause": null,
+     "subject": {
+      "plan": "demo",
+      "item": "demo/3b",
+      "session": "s_01M8KH0TZ554PPWWFEJ4CD3A47"
+     },
+     "payload": {
+      "harness": "claude",
+      "role": "worker"
+     }
+    },
+    {
+     "id": "0000feed.2d9fdcce.52",
+     "cursor": "2d9fdcce:52",
+     "ts": "2026-11-29T11:28:37.350Z",
+     "profile": "example",
+     "kind": "cmd.started",
+     "actor": {
+      "kind": "herdd",
+      "id": ""
+     },
+     "channel": "internal",
+     "cause": "c_01M8KH0TYYTF4DDJERRDTZZV2Q",
+     "subject": {
+      "plan": "demo",
+      "item": "demo/3b",
+      "session": "s_01M8KH0TZ554PPWWFEJ4CD3A47"
+     },
+     "payload": {
+      "by": "s_01M8KH0T3DDPT77FXB02BCDMDS",
+      "command": "c_01M8KH0TYYTF4DDJERRDTZZV2Q",
+      "kind": "session.start",
+      "level": "auto",
+      "status": "running"
+     }
+    },
+    {
+     "id": "0000feed.2d9fdcce.53",
+     "cursor": "2d9fdcce:53",
+     "ts": "2026-11-29T11:28:37.353Z",
+     "profile": "example",
+     "kind": "session.changed",
+     "actor": {
+      "kind": "herdd",
+      "id": ""
+     },
+     "channel": "internal",
+     "cause": null,
+     "subject": {
+      "plan": "demo",
+      "item": "demo/3b",
+      "session": "s_01M8KH0TZ554PPWWFEJ4CD3A47"
+     },
+     "payload": {
+      "set": {
+       "bound_at": 1795951717353,
+       "pane_id": "w2:p2"
+      },
+      "terminal": "term_3",
+      "why": "pane created for the start"
+     }
+    },
+    {
+     "id": "0000feed.2d9fdcce.54",
+     "cursor": "2d9fdcce:54",
+     "ts": "2026-11-29T11:28:37.662Z",
+     "profile": "example",
+     "kind": "session.bound",
+     "actor": {
+      "kind": "herdd",
+      "id": ""
+     },
+     "channel": "internal",
+     "cause": null,
+     "subject": {
+      "plan": "demo",
+      "item": "demo/3b",
+      "session": "s_01M8KH0TZ554PPWWFEJ4CD3A47"
+     },
+     "payload": {
+      "pane": "w2:p2",
+      "terminal": "term_3"
+     }
+    },
+    {
+     "id": "0000feed.2d9fdcce.56",
+     "cursor": "2d9fdcce:56",
+     "ts": "2026-11-29T11:28:37.872Z",
+     "profile": "example",
+     "kind": "cmd.finished",
+     "actor": {
+      "kind": "herdd",
+      "id": ""
+     },
+     "channel": "internal",
+     "cause": "c_01M8KH0TYYTF4DDJERRDTZZV2Q",
+     "subject": {
+      "plan": "demo",
+      "item": "demo/3b",
+      "session": "s_01M8KH0TZ554PPWWFEJ4CD3A47"
+     },
+     "payload": {
+      "by": "s_01M8KH0T3DDPT77FXB02BCDMDS",
+      "command": "c_01M8KH0TYYTF4DDJERRDTZZV2Q",
+      "kind": "session.start",
+      "level": "auto",
+      "status": "done"
+     }
+    },
+    {
+     "id": "0000feed.2d9fdcce.59",
+     "cursor": "2d9fdcce:59",
+     "ts": "2026-11-29T11:29:05.981Z",
+     "profile": "example",
+     "kind": "session.status",
+     "actor": {
+      "kind": "herdd",
+      "id": ""
+     },
+     "channel": "internal",
+     "cause": null,
+     "subject": {
+      "plan": "demo",
+      "item": "demo/3b",
+      "session": "s_01M8KH0TZ554PPWWFEJ4CD3A47"
+     },
+     "payload": {
+      "status": "idle"
+     }
+    },
+    {
+     "id": "0000feed.2d9fdcce.60",
+     "cursor": "2d9fdcce:60",
+     "ts": "2026-11-29T11:29:05.981Z",
+     "profile": "example",
+     "kind": "signal.session.turn_done",
+     "actor": {
+      "kind": "herdd",
+      "id": ""
+     },
+     "channel": "internal",
+     "cause": null,
+     "subject": {
+      "plan": "demo",
+      "item": "demo/3b",
+      "session": "s_01M8KH0TZ554PPWWFEJ4CD3A47"
+     },
+     "payload": {
+      "head": "1795951745981",
+      "incident": 3,
+      "source": "herd",
+      "subject": "session:s_01M8KH0TZ554PPWWFEJ4CD3A47"
+     }
+    }
+   ],
+   "next": "2d9fdcce:61",
+   "head": "2d9fdcce:61",
+   "more": false
+  }
+ }
+}

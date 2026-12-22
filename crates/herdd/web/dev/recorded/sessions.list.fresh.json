@@ -1,0 +1,11 @@
+{
+ "label": "sessions.list.fresh",
+ "method": "sessions.list",
+ "params": {},
+ "response": {
+  "id": "r3",
+  "result": {
+   "sessions": []
+  }
+ }
+}

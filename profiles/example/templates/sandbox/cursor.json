@@ -1,0 +1,50 @@
+{
+  "network": {
+    "allowedDomains": [
+      "github.com",
+      "api.github.com",
+      "*.githubusercontent.com",
+      "registry.npmjs.org",
+      "pypi.org",
+      "files.pythonhosted.org",
+      "crates.io",
+      "index.crates.io",
+      "static.crates.io",
+      "proxy.golang.org",
+      "sum.golang.org",
+      "cursor.com",
+      "*.cursor.com",
+      "*.cursor.sh"
+    ],
+    "deniedDomains": [],
+    "allowUnixSockets": ["{socket}"]
+  },
+  "filesystem": {
+    "denyRead": [],
+    "allowWrite": ["{cwd}", "{git_common_dir}", "{spool_dir}", "~/.cursor", "~/.config/cursor"],
+    "denyWrite": []
+  },
+  "credentials": {
+    "files": [
+      { "path": "~/.aws", "mode": "deny" },
+      { "path": "~/.kube", "mode": "deny" },
+      { "path": "~/.ssh", "mode": "deny" },
+      { "path": "~/.config/gh", "mode": "deny" },
+      { "path": "~/.config/gcloud", "mode": "deny" },
+      { "path": "~/.azure", "mode": "deny" },
+      { "path": "~/.docker", "mode": "deny" },
+      { "path": "~/.gnupg", "mode": "deny" },
+      { "path": "~/.netrc", "mode": "deny" },
+      { "path": "~/.git-credentials", "mode": "deny" },
+      { "path": "~/.npmrc", "mode": "deny" },
+      { "path": "~/.pypirc", "mode": "deny" },
+      { "path": "~/.cargo/credentials.toml", "mode": "deny" }
+    ],
+    "envVars": [
+      { "name": "GITHUB_TOKEN", "mode": "deny" },
+      { "name": "AWS_ACCESS_KEY_ID", "mode": "deny" },
+      { "name": "AWS_SECRET_ACCESS_KEY", "mode": "deny" },
+      { "name": "AWS_SESSION_TOKEN", "mode": "deny" }
+    ]
+  }
+}

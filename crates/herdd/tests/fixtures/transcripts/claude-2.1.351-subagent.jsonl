@@ -1,0 +1,2 @@
+{"type":"user","timestamp":"2026-12-20T09:01:10.000Z","sessionId":"s1","version":"2.1.351","isSidechain":true,"agentId":"x","message":{"role":"user","content":"Search the example."}}
+{"type":"assistant","timestamp":"2026-12-20T09:01:20.000Z","sessionId":"s1","version":"2.1.351","isSidechain":true,"agentId":"x","requestId":"req_x","message":{"id":"msg_x","type":"message","role":"assistant","model":"example-small","content":[{"type":"text","text":"Found it."}],"usage":{"input_tokens":7,"output_tokens":60,"cache_read_input_tokens":1000,"cache_creation_input_tokens":0}}}

@@ -1,0 +1,22 @@
+[package]
+name = "herd-observe"
+version = "0.1.0"
+description = "herdr observation: connection state, poll and lifecycle loop, matching and reconcile into the store"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+name = "herd_observe"
+path = "src/lib.rs"
+
+[dependencies]
+herd-protocol = { path = "../herd-protocol" }
+herd-store = { path = "../herd-store" }
+herdr-client = { path = "../herdr-client" }
+serde_json = "1"
+tokio = { version = "1", features = ["rt", "sync", "time", "macros"] }
+
+[dev-dependencies]
+herd-testkit = { path = "../herd-testkit" }
+tempfile = "3"

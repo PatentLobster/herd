@@ -1,0 +1,15 @@
+{
+ "label": "unknown_method",
+ "method": "board.nothing",
+ "params": {},
+ "response": {
+  "id": "r13",
+  "error": {
+   "code": "unknown_method",
+   "message": "unknown method board.nothing",
+   "detail": {
+    "method": "board.nothing"
+   }
+  }
+ }
+}

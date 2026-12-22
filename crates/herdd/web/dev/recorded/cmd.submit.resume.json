@@ -1,0 +1,33 @@
+{
+ "label": "cmd.submit.resume",
+ "method": "cmd.submit",
+ "params": {
+  "id": "c_01M8KH1QWDJJQ5XK19P8WQ9FJM",
+  "kind": "policy.resume",
+  "params": {}
+ },
+ "response": {
+  "id": "r250",
+  "result": {
+   "command": {
+    "id": "c_01M8KH1QWDJJQ5XK19P8WQ9FJM",
+    "kind": "policy.resume",
+    "class": "loosen",
+    "params": {},
+    "actor": {
+     "kind": "owner",
+     "id": ""
+    },
+    "channel": "web",
+    "cause": null,
+    "status": "done",
+    "level": null,
+    "reason": null,
+    "rendered": null,
+    "created_at": "2026-11-29T11:29:06.958Z",
+    "expires_at": null,
+    "result": null
+   }
+  }
+ }
+}

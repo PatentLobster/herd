@@ -1,0 +1,35 @@
+[package]
+name = "herd"
+version = "0.1.0"
+description = "The herd CLI and multi-call binary (herd, herdd): verbs, socket client, spool writer, hook, extensions"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+name = "herd"
+path = "src/lib.rs"
+
+[[bin]]
+name = "herd"
+path = "src/main.rs"
+
+[dependencies]
+herd-composer = { path = "../herd-composer" }
+herd-exec = { path = "../herd-exec" }
+herd-forge = { path = "../herd-forge" }
+herd-observe = { path = "../herd-observe" }
+herd-profile = { path = "../herd-profile" }
+herd-protocol = { path = "../herd-protocol" }
+herd-store = { path = "../herd-store" }
+herdd = { path = "../herdd" }
+herdr-client = { path = "../herdr-client" }
+serde_json = "1"
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "sync", "time", "macros"] }
+
+[dev-dependencies]
+herd-composer = { path = "../herd-composer", features = ["samples"] }
+herd-testkit = { path = "../herd-testkit" }
+herdr-client = { path = "../herdr-client", features = ["fake-server"] }
+tempfile = "3"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "io-std", "io-util"] }

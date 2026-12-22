@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onboarding flow</title>
+<style>
+  :root { --ink: #1b2330; --muted: #5d6878; --bg: #f4f1ec; --a: #3f5bd8; --b: #e0794f; --c: #2f8f72; }
+  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  main { max-width: 1040px; margin: 0 auto; padding: 32px 20px 48px; }
+  h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: -.01em; }
+  .sub { color: var(--muted); margin: 0 0 26px; }
+  .screens { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+  .screen { background: #fff; border-radius: 14px; padding: 18px; box-shadow: 0 10px 30px -18px rgba(20, 30, 50, .45); }
+  .screen h2 { font-size: 15px; margin: 12px 0 4px; }
+  .screen p { margin: 0; color: var(--muted); font-size: 13px; }
+  .art { height: 120px; border-radius: 10px; }
+  .s1 .art { background: linear-gradient(135deg, var(--a), #8fa2ff); }
+  .s2 .art { background: linear-gradient(135deg, var(--b), #f3c27a); }
+  .s3 .art { background: linear-gradient(135deg, var(--c), #8fd6b8); }
+  .btn { display: inline-block; margin-top: 14px; padding: 7px 14px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Onboarding flow</h1>
+  <p class="sub">Three screens for the first run: welcome, connect a repository, start a session.</p>
+  <div class="screens">
+    <div class="screen s1"><div class="art"></div><h2>Welcome</h2><p>What the app does, in one sentence.</p><span class="btn">Get started</span></div>
+    <div class="screen s2"><div class="art"></div><h2>Connect a repository</h2><p>Pick a folder; nothing leaves the machine.</p><span class="btn">Choose folder</span></div>
+    <div class="screen s3"><div class="art"></div><h2>Start a session</h2><p>One agent, one task, a pane of its own.</p><span class="btn">Start</span></div>
+  </div>
+</main>
+</body>
+</html>

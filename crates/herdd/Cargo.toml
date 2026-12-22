@@ -1,0 +1,25 @@
+[package]
+name = "herdd"
+version = "0.1.0"
+description = "herd's daemon core: startup, socket server, HTTP and SSE, web session, methods, the cmd.submit pipeline, spool replay, board projection"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+name = "herdd"
+path = "src/lib.rs"
+
+[dependencies]
+artifacts = { path = "../artifacts" }
+herd-forge = { path = "../herd-forge" }
+herd-profile = { path = "../herd-profile" }
+herd-protocol = { path = "../herd-protocol" }
+herd-store = { path = "../herd-store" }
+regex = "1"
+serde = "1"
+serde_json = "1"
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "net", "io-util", "sync", "time", "macros", "signal"] }
+
+[dev-dependencies]
+herd-testkit = { path = "../herd-testkit" }

@@ -1,0 +1,17 @@
+{
+ "label": "content.api",
+ "method": "GET content",
+ "params": {
+  "path": "/api/rpc"
+ },
+ "response": {
+  "status": 404,
+  "headers": {
+   "content-security-policy": "sandbox allow-forms; default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action http://localhost:<port>",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "cache-control": "no-store",
+   "cross-origin-resource-policy": "same-origin"
+  }
+ }
+}

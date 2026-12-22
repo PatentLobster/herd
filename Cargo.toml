@@ -1,0 +1,23 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/herd-protocol", "crates/herd-testkit",
+  "crates/herd-store", "crates/herdr-client", "crates/herd-composer",
+  "crates/herd-profile", "crates/herd-observe", "crates/herd-exec", "crates/herd-forge",
+  "crates/herdd", "crates/herd",
+  "crates/wt", "crates/artifacts",
+]
+
+[workspace.package]
+edition = "2021"
+rust-version = "1.91"
+publish = false
+
+# Merged from wt, artifacts and herd-store.
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "unwind"
+debug = false

@@ -1,0 +1,18 @@
+{
+ "label": "thumb.get",
+ "method": "GET thumb",
+ "params": {
+  "path": "reviews/widget-review"
+ },
+ "response": {
+  "status": 200,
+  "headers": {
+   "content-type": "image/png",
+   "content-security-policy": "sandbox; default-src 'self'; script-src 'self'; frame-src http://localhost:<port>; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "cache-control": "private, max-age=86400",
+   "cross-origin-resource-policy": "same-origin"
+  }
+ }
+}

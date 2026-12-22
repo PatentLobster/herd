@@ -1,0 +1,34 @@
+{
+ "label": "cmd.approve.paused",
+ "method": "cmd.approve",
+ "params": {
+  "id": "c_01M8KH1QWCHC9QEV2051Z0YVGG"
+ },
+ "response": {
+  "id": "r249",
+  "result": {
+   "command": {
+    "id": "c_01M8KH1QWCHC9QEV2051Z0YVGG",
+    "kind": "session.close",
+    "class": "act",
+    "params": {
+     "force": false,
+     "session": "s_01M8KH0T3DDPT77FXB02BCDMDS"
+    },
+    "actor": {
+     "kind": "owner",
+     "id": ""
+    },
+    "channel": "web",
+    "cause": null,
+    "status": "suggested",
+    "level": "click",
+    "reason": "paused",
+    "rendered": null,
+    "created_at": "2026-11-29T11:29:06.956Z",
+    "expires_at": "2026-11-29T11:39:06.956Z",
+    "result": null
+   }
+  }
+ }
+}

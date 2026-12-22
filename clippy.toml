@@ -1,0 +1,4 @@
+# The wire error `herd_protocol::ErrorBody` (code, message, detail map, next) is the error type
+# herd's crates return, by value, on the cold path. With serde_json's `preserve_order` (switched on in this workspace by wt and
+# artifacts) its detail map is an IndexMap and the struct passes clippy's default 128 bytes.
+large-error-threshold = 256

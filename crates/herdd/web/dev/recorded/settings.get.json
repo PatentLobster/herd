@@ -1,0 +1,32 @@
+{
+ "label": "settings.get",
+ "method": "settings.get",
+ "params": {},
+ "response": {
+  "id": "r230",
+  "result": {
+   "repos": [
+    {
+     "repo": "example-org/app",
+     "items": 0,
+     "open": 0,
+     "shown": true
+    }
+   ],
+   "hidden": [],
+   "floor": {
+    "group": null,
+    "sort": null,
+    "layout": null,
+    "order": [],
+    "pins": [],
+    "views": []
+   },
+   "seen": {
+    "whats_new": null,
+    "setup_hidden": false
+   },
+   "file": "state/board-settings.json"
+  }
+ }
+}

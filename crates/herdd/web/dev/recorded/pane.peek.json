@@ -1,0 +1,28 @@
+{
+ "label": "pane.peek",
+ "method": "pane.peek",
+ "params": {
+  "panes": [
+   "w2:p1",
+   "w2:p2"
+  ],
+  "lines": 12
+ },
+ "response": {
+  "id": "r223",
+  "result": {
+   "panes": [
+    {
+     "pane": "w2:p1",
+     "session": "s_01M8KH0T3DDPT77FXB02BCDMDS",
+     "text": "⏺ Bash(touch b.txt)\n  ⎿  Done\n\n⏺ Created b.txt in the repo's working directory — the touch ran cleanly with no output.\n\n✻ Cogitated for 7s · done 6:14 AM\n\n───────────────────────────────────────────────────────────────────────────────────────────────────────────── spike-a ─\n❯\n───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n  ⏸ manual mode on · ? for shortcuts · ← 1 agent               Update available! Run: brew upgrade claude-code@latest\n                                                                                                                  /rc"
+    },
+    {
+     "pane": "w2:p2",
+     "session": "s_01M8KH0TZ554PPWWFEJ4CD3A47",
+     "text": "⏺ Bash(touch b.txt)\n  ⎿  Done\n\n⏺ Created b.txt in the repo's working directory — the touch ran cleanly with no output.\n\n✻ Cogitated for 7s · done 6:14 AM\n\n───────────────────────────────────────────────────────────────────────────────────────────────────────────── spike-a ─\n❯\n───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n  ⏸ manual mode on · ? for shortcuts · ← 1 agent               Update available! Run: brew upgrade claude-code@latest\n                                                                                                                  /rc"
+    }
+   ]
+  }
+ }
+}

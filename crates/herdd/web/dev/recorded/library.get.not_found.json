@@ -1,0 +1,17 @@
+{
+ "label": "library.get.not_found",
+ "method": "library.get",
+ "params": {
+  "path": "reviews/nothing-here"
+ },
+ "response": {
+  "id": "r217",
+  "error": {
+   "code": "not_found",
+   "message": "no artifact reviews/nothing-here",
+   "detail": {
+    "path": "reviews/nothing-here"
+   }
+  }
+ }
+}

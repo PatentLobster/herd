@@ -1,0 +1,67 @@
+manifest = 0
+id = "pi"
+display = "Pi"
+herdr_kind = "pi"
+roles = ["worker", "routine"]                  # planner, reviewer and desk stay off (section 7)
+notes = [
+  "Every tool call goes through herd's gate extension: a gate inside Pi, not a sandbox.",
+  "Without --approve or --no-approve a project-trust dialog opens that herdr reports as idle.",
+  "The account's default model can be refused: the profile names the model.",
+  "A session herdr restores runs without the gate and without the contract.",
+  "The owner's own global Pi extensions load in every herd-started session.",
+  "With a login present, every Pi invocation, --version included, touches its agent directory.",
+]
+
+[probe]
+version_args = ["--version"]
+tested = "=1.6.1"
+
+[launch]
+args = ["--name", "{name}", "--no-approve", "-e", "{integration_dir}/herd.ts"]
+model_args = ["--model", "{model}"]            # the role's models entry; never a compiled name
+prompt = "type"
+cwd = "worker_cwd"                             # a worker gets a worktree when git.create = "herd"
+ready_timeout_ms = 20000
+
+[contract]
+route = "flag"
+flag_args = ["--append-system-prompt", "{contract_file}"]   # on every resume too; the extension adds it when missing
+
+[permissions]                                  # enforced by herd's extension, which asks herdd before every tool call
+ask = ["--herd-gate", "ask"]                   # a flag only the extension registers: Pi refuses to start without it
+reviewed = ["--herd-gate", "reviewed"]         # herd allows Pi's built-in read, grep, find and ls; every other tool asks
+unattended = ["--herd-gate", "off"]            # the extension's own default is the strictest mode, ask
+
+[session]
+id = "preassign"
+id_env = "PI_SESSION_ID"
+preassign_args = ["--session-id", "{harness_session}"]
+id_format = "safe"
+resume_args = ["--session", "{harness_session_path}"]   # after -e, --no-approve, the gate flag, the contract flag (section 3)
+resume_needs_file = true
+exit = { prompt = "/quit" }
+
+[wake]
+composer_read = "visible_ansi"
+composer_empty = '(?m)^(?:\x1b\[[0-9;]*m)*─{10,}(?:\x1b\[[0-9;]*m)*\n\x1b\[0m\x1b\[7m \x1b\[0m *\n(?:\x1b\[[0-9;]*m)*─{10,}(?:\x1b\[[0-9;]*m)*\n(?:(?:\x1b\[[0-9;]*m)*[^─\n]*\n?){1,4}\s*\z'   # misses text of only spaces with the cursor at its start
+deliver = "hook"                               # herd's extension runs the waiter and gives Pi nudges and replies; typed when no waiter takes one
+
+[hooks]
+dialect = "pi_extension"
+
+[[hooks.on]]
+native = "session_start"
+event = "session_start"
+
+[[hooks.on]]
+native = "tool_call"
+event = "blocked"
+blocked_kind = "permission"
+
+[[hooks.on]]
+native = "ui_prompt_start"
+event = "blocked"
+blocked_kind = "question"
+
+[install]
+skills = "~/.agents/skills"

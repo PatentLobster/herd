@@ -1,0 +1,15 @@
+{
+ "label": "events.ack",
+ "method": "events.ack",
+ "params": {
+  "consumer": "inbox",
+  "cursor": "2d9fdcce:61"
+ },
+ "response": {
+  "id": "r234",
+  "result": {
+   "consumer": "inbox",
+   "cursor": "2d9fdcce:61"
+  }
+ }
+}

@@ -1,0 +1,15 @@
+[package]
+name = "herd-forge"
+version = "0.1.0"
+description = "GitHub for herd: one GraphQL query per poll through the gh CLI with the profile's account, PR facts, the review-thread rules and the signals they open"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+name = "herd_forge"
+path = "src/lib.rs"
+
+[dependencies]
+herd-protocol = { path = "../herd-protocol" }
+serde_json = "1"

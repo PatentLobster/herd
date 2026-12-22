@@ -1,0 +1,24 @@
+[package]
+name = "herd-testkit"
+version = "0.1.0"
+description = "Test helpers for herd's crates: temp HERD_HOME, profile builder, clean-env commands, web owner over HTTP, twins of Linear and GitHub"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+name = "herd_testkit"
+path = "src/lib.rs"
+
+[dependencies]
+herd-protocol = { path = "../herd-protocol" }
+serde_json = "1"
+tempfile = "3"
+toml = { version = "0.8", features = ["display", "parse"] }
+
+[dev-dependencies]
+# Only to check that the artifacts config `ProfileBuilder::for_tests` writes is one artifacts
+# accepts.
+artifacts = { path = "../artifacts" }
+# Only to drive the GitHub twin with herd's own `gh` client, query builders and readers.
+herd-forge = { path = "../herd-forge" }

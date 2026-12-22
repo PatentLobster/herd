@@ -1,0 +1,13 @@
+{
+ "label": "layout.get.off",
+ "method": "layout.get",
+ "params": {},
+ "response": {
+  "id": "r4",
+  "result": {
+   "herdr": "off",
+   "at": null,
+   "workspaces": []
+  }
+ }
+}

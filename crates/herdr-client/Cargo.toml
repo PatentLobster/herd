@@ -1,0 +1,31 @@
+[package]
+name = "herdr-client"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+description = "Typed async client for the herdr socket API (newline-delimited JSON over a Unix socket)"
+publish = false
+
+[features]
+default = []
+# In-process fake herdr server for tests (`herdr_client::fake`).
+fake-server = []
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["net", "io-util", "time", "rt", "sync", "macros"] }
+
+[dev-dependencies]
+# The crate's own tests use the fake server.
+herdr-client = { path = ".", features = ["fake-server"] }
+tokio = { version = "1", features = ["rt-multi-thread", "process", "io-std"] }
+
+[[bin]]
+name = "herdr-probe"
+path = "src/bin/herdr-probe.rs"
+
+[[example]]
+name = "fake-herdr"
+required-features = ["fake-server"]

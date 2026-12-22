@@ -1,0 +1,124 @@
+# wt example config. Copy to ~/.config/wt/config.toml (or run `wt config init`) and set the
+# two roots. Every value below except the two roots is the built-in default.
+
+[roots]
+repos     = "~/src"                 # parent checkouts live directly under this folder
+worktrees = "~/src/worktrees"       # every linked worktree goes to <worktrees>/<repo>/<slug>
+extra     = []                      # other folders `clean` may move or remove stray worktrees from
+# state   = "~/.local/state/wt"     # log, promoted markers, PR cache, locks
+
+[repos]
+max_depth = 1                       # how deep under roots.repos a parent may sit
+exclude   = []                      # folder names that are never parents
+
+[default_branch]
+order    = ["remote-head", "local:main", "local:master"]
+remote   = "origin"
+fallback = "main"
+
+[branch]
+strip_prefixes   = []               # e.g. ["user/"]; removed before the slug is made
+new_patterns     = []               # regexes; when set, a branch that wt creates must match one
+protected        = []               # globs, in addition to the default branch
+hook_passthrough = []               # regexes: Claude worktree names used as branch names as they are
+hook_prefix      = "worktree-"      # prefix for every other Claude worktree name
+
+[new]
+fetch                 = true
+fetch_timeout_seconds = 60
+copy_worktreeinclude  = false       # copy files named in .worktreeinclude into a new worktree
+
+[clean]
+recent_hours         = 24
+regenerable_names    = ["node_modules", ".venv", "venv", "__pycache__", "target", "dist", "build",
+                        ".next", ".turbo", ".cache", "coverage", ".pytest_cache", ".mypy_cache",
+                        ".ruff_cache", ".gradle", ".tox", ".DS_Store"]
+regenerable_suffixes = [".pyc", ".tsbuildinfo", ".egg-info"]
+move_strays          = true
+tidy_empty_dirs      = ["{repos}/.worktrees", "{repo}/.claude/worktrees"]
+stale_lock_patterns  = ['.*\(pid (\d+)\)']   # a lock is stale only when its WHOLE reason matches one
+                                             # of these and the process in the first group is gone;
+                                             # every other reason is a live lock. [] turns it off
+
+[rm]
+soft_signals = "warn"               # "warn" or "block"
+
+[in_use]
+cwd          = true
+processes    = true
+open_files   = false
+crontab      = true
+config_files = ["~/.codex/config.toml", "~/.cursor/mcp.json", "~/.config/herdr/config.toml",
+                "~/.zshrc", "~/.zprofile", "~/.zshenv", "~/.bashrc", "~/.pi/agent/settings.json",
+                "~/Library/Application Support/Claude/claude_desktop_config.json",
+                "~/Library/LaunchAgents/*.plist"]
+
+pane_snapshot = []                  # optional: a command (argv) that prints a JSON snapshot of terminal
+                                    # panes; every object with "cwd" or "foreground_cwd" counts as a
+                                    # pane. Empty means no pane source; wt never needs one.
+                                    # e.g. ["some-multiplexer", "api", "snapshot"]
+pane_self_env = ""                  # name of a variable that holds the caller's own pane id; that
+                                    # pane does not count as a holder
+
+[[in_use.json_refs]]                # read only these keys of a JSON file
+file = "~/.claude.json"
+keys = ["mcpServers", "projects.*.mcpServers"]
+
+[harness.claude]
+enabled       = true
+state_dir     = "~/.claude"
+live_sessions = "sessions/*.json"                     # JSON with pid, sessionId, cwd
+transcripts   = "projects/*/{session_id}.jsonl"
+own_line      = "\"type\":\"assistant\""              # only the agent's own lines count
+resume_links  = false                                 # true: after `clean` moves a worktree, add a link
+                                                      # in this folder so `--resume` still finds it
+
+[harness.codex]
+enabled       = true
+state_dir     = "~/.codex"
+transcripts   = "sessions/**/*.jsonl*"                # plain and .zst
+process_names = ["codex"]
+
+[harness.pi]
+enabled       = true
+state_dir     = "~/.pi/agent"
+transcripts   = "sessions/**/*.jsonl"
+process_names = ["pi"]
+
+[harness.cursor]
+enabled   = true
+state_dir = "~/.cursor"                               # no transcript scan until the layout is confirmed
+
+[pr]
+lookup          = "gh"              # "gh" or "off"
+hosts           = ["github.com"]
+author          = "@me"
+limit           = 600
+ttl_seconds     = 600
+timeout_seconds = 30
+
+[guard]
+enabled              = true
+scope                = "managed"    # "managed": repos under roots.repos; "everywhere": any repo
+block_worktree_add   = true
+block_worktree_move  = true
+block_parent_switch  = true
+block_gh_pr_checkout = true
+shell_tools          = ["Bash", "Shell", "shell", "exec_command", "local_shell"]
+deadline_ms          = 50           # a command it may block, unanswered by then, is denied
+
+[guard.messages]                    # optional; placeholders {root}, {repo}, {main}, {name}
+# worktree_add  = "..."
+# parent_switch = "..."
+
+[doctor]                            # optional checks of `wt doctor`; all empty by default
+toml_dirs_under_worktrees = []      # "<file>:<dotted.key>": the value must be a folder under roots.worktrees
+symlinks_into_worktrees   = []      # symlinks that must point into roots.worktrees
+instruction_files         = []      # files that must contain the marker below
+instruction_marker        = "# Worktrees"
+
+# Per-repo overrides, keyed by folder name:
+# [repo."example-repo"]
+# default_branch      = "develop"
+# extra_worktree_dirs = [".claude/worktrees"]   # relative to the parent; also allowed for `git worktree add`
+# guard               = true

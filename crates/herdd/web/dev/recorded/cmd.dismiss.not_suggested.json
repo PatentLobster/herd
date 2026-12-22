@@ -1,0 +1,17 @@
+{
+ "label": "cmd.dismiss.not_suggested",
+ "method": "cmd.dismiss",
+ "params": {
+  "id": "c_01M8KH1QY220QF6BRGKEC4YJY4"
+ },
+ "response": {
+  "id": "r254",
+  "error": {
+   "code": "precondition",
+   "message": "command c_01M8KH1QY220QF6BRGKEC4YJY4 is dismissed, not suggested",
+   "detail": {
+    "reason": "state"
+   }
+  }
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "label": "cmd.submit.unsupported",
+ "method": "cmd.submit",
+ "params": {
+  "id": "c_01M8KH4398B9WXN0B3R6RCW1HV",
+  "kind": "merge",
+  "params": {
+   "item": "demo/3b",
+   "sha": "9f2c1ab"
+  }
+ },
+ "response": {
+  "id": "r239",
+  "error": {
+   "code": "unsupported",
+   "message": "command kind merge is not supported by this build",
+   "detail": {
+    "kind": "merge"
+   }
+  }
+ }
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Widget review</title>
+<style>
+  :root { color-scheme: light dark; --ink: #1d2733; --muted: #5b6876; --line: #d7dde3; --bg: #fbfcfd; --bad: #b3261e; --ok: #2a7a3e; }
+  @media (prefers-color-scheme: dark) { :root { --ink: #e3e9ef; --muted: #9aa7b3; --line: #2b3540; --bg: #12181e; } }
+  body { margin: 0; font: 15px/1.55 system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  main { max-width: 760px; margin: 0 auto; padding: 28px 16px 48px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 22px; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin: 12px 0; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 10px; color: #fff; background: var(--bad); }
+  .tag.ok { background: var(--ok); }
+  code { font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Widget review</h1>
+  <p class="sub">Two bugs and one missing test in the widget change.</p>
+  <div class="card"><span class="tag">bug</span> <b>Retry loop never stops.</b> <code>retry()</code> resets its counter on every call, so a failing request retries for ever.</div>
+  <div class="card"><span class="tag">bug</span> <b>Empty list crashes the header.</b> The header reads the first row without checking that there is one.</div>
+  <div class="card"><span class="tag ok">test</span> <b>Missing:</b> a test for the empty list, which would have caught the second bug.</div>
+</main>
+</body>
+</html>

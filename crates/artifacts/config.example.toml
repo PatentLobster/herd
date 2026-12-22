@@ -1,0 +1,64 @@
+# artifacts config. Lookup: $ARTIFACTS_CONFIG, then $XDG_CONFIG_HOME/artifacts/config.toml,
+# then ~/.config/artifacts/config.toml. Every value shown is the built-in default, so an empty
+# file (or none) means the same. An unknown key is an error.
+
+[store]
+root             = "~/.local/share/artifacts"  # default: $XDG_DATA_HOME/artifacts
+state            = "~/.local/state/artifacts"  # log, locks, thumbnails, check results
+categories       = ["plans", "incidents", "reviews", "designs", "boards", "misc"]
+other_categories = false                       # true: `new` takes any name that passes the name rule
+
+[history]
+mode          = "auto"                         # "auto": commit when <root>/.git exists; "off"
+quiet_seconds = 20                             # files must be still this long before the catch-all commit
+every_seconds = 15
+
+[serve]
+port            = 4848                         # the content port
+url_host        = "localhost"                  # host name in printed URLs: "localhost" or "127.0.0.1"
+index           = true                         # a plain list of the store at "/"
+reload          = true                         # open pages reload when their folder changes
+max_connections = 64
+frame_ancestors = []                           # other origins that may show a page in a frame
+
+[pages]
+isolation = "sandbox"                          # the only mode built so far
+skeleton  = true                               # wrap a page that has no doctype
+scripts   = ["https://cdnjs.cloudflare.com", "https://cdn.jsdelivr.net", "https://unpkg.com",
+             "https://cdn.tailwindcss.com", "https://code.jquery.com"]
+styles    = ["https://fonts.googleapis.com"]
+fonts     = ["https://fonts.gstatic.com"]
+images    = []                                 # besides the page's own folder, data: and blob:
+connect   = []
+
+[limits]
+meta_bytes        = 262144                     # a larger meta.json is skipped and reported
+html_bytes        = 16777216                   # a larger page is served as it is, with nothing added
+add_file_bytes    = 67108864
+add_total_bytes   = 536870912
+add_files         = 2000
+header_bytes      = 16384
+check_max_height  = 40000
+
+[session]
+command = []                                   # optional: a program that prints the caller as JSON
+keys    = { harness = "harness", id = "id", herd = "herd" }
+# With herd:
+#   command = ["herd", "whoami", "--json"]
+#   keys    = { harness = "session.harness", id = "session.harness_session", herd = "session.id" }
+
+[harness.claude]
+session_env = ["CLAUDE_CODE_SESSION_ID"]
+resume      = "cd {cwd} && claude --resume {id}"
+
+[harness.codex]
+session_env = ["CODEX_THREAD_ID"]
+resume      = "cd {cwd} && codex resume {id}"
+
+[harness.pi]
+session_env = []
+resume      = ""
+
+[check]
+chrome = ""                                    # else ARTIFACTS_CHROME, else the known places
+views  = { desktop = 1440, phone = 390 }

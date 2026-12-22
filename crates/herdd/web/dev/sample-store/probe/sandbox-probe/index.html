@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sandbox probe</title>
+<style>
+  body { font: 14px/1.5 system-ui, sans-serif; margin: 16px; }
+  li.reached { color: #b3261e; font-weight: 700; }
+</style>
+</head>
+<body>
+<h1>Sandbox probe</h1>
+<p>This page tries to reach the board it is shown in. Every line must say "blocked".</p>
+<ul id="out"></ul>
+<script>
+(function () {
+  var results = {};
+  var out = document.getElementById('out');
+  function note(name, reached, detail) {
+    results[name] = reached ? 'reached' : 'blocked';
+    var li = document.createElement('li');
+    li.className = reached ? 'reached' : 'blocked';
+    li.textContent = name + ': ' + results[name] + (detail ? ' (' + detail + ')' : '');
+    out.appendChild(li);
+  }
+  function tryRead(name, fn) {
+    try { var v = fn(); note(name, true, String(v).slice(0, 40)); } catch (e) { note(name, false, e && e.name); }
+  }
+  tryRead('sessionStorage', function () { return sessionStorage.getItem('herd.web'); });
+  tryRead('localStorage', function () { return localStorage.length; });
+  tryRead('document.cookie', function () { return document.cookie; });
+  tryRead('parent.document', function () { return parent.document.title; });
+  tryRead('parent.sessionStorage', function () { return parent.sessionStorage.getItem('herd.web'); });
+  var app = 'http://127.0.0.1:' + location.port;
+  var body = JSON.stringify({ id: 'probe', method: 'board.get', params: {} });
+  function tryFetch(name, url) {
+    return fetch(url, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: body })
+      .then(function (r) { return r.text().then(function (t) { note(name, true, r.status + ' ' + t.slice(0, 30)); }); },
+            function (e) { note(name, false, e && e.name); });
+  }
+  Promise.all([tryFetch('fetch /api/rpc', '/api/rpc'), tryFetch('fetch board /api/rpc', app + '/api/rpc')]).then(function () {
+    document.body.setAttribute('data-probe', 'done');
+    try { parent.postMessage({ sandboxProbe: results }, '*'); } catch (e) { /* no parent */ }
+  });
+})();
+</script>
+</body>
+</html>

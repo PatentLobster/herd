@@ -1,0 +1,56 @@
+{
+ "label": "library.list.filtered",
+ "method": "library.list",
+ "params": {
+  "q": "widget",
+  "category": "reviews"
+ },
+ "response": {
+  "id": "r214",
+  "result": {
+   "available": true,
+   "why": null,
+   "content_origin": "http://localhost:56317",
+   "links_base": "http://localhost:56317",
+   "categories": [
+    "designs",
+    "notes",
+    "plans",
+    "probe",
+    "reviews"
+   ],
+   "artifacts": [
+    {
+     "path": "reviews/widget-review",
+     "category": "reviews",
+     "slug": "widget-review",
+     "title": "Widget review",
+     "description": "Findings on the widget change: two bugs and a missing test",
+     "updated": "2026-11-28T07:31:00Z",
+     "created": "2026-11-28T06:55:00Z",
+     "has_page": true,
+     "url": "http://localhost:56317/a/reviews/widget-review/",
+     "thumb": "/api/thumb/reviews/widget-review?v=1797863181738",
+     "thumb_state": "ready",
+     "session": {
+      "id": "0b5c-review-1111",
+      "harness": "claude",
+      "herd": "s_01JFA0Q8Z6T0V9W4K3M7N5P1D4",
+      "resume": "cd '/work/repos/app' && claude --resume 0b5c-review-1111"
+     },
+     "live_session": null,
+     "version": 2,
+     "author": {
+      "at": "2026-11-28T07:31:00Z",
+      "op": "touch",
+      "harness": "claude",
+      "session": "0b5c-review-1111",
+      "herd": null
+     },
+     "comment_count": 0
+    }
+   ],
+   "skipped": 0
+  }
+ }
+}

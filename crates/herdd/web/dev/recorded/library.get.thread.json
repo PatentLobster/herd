@@ -1,0 +1,66 @@
+{
+ "label": "library.get.thread",
+ "method": "library.get",
+ "params": {
+  "path": "designs/onboarding-flow"
+ },
+ "response": {
+  "id": "r219",
+  "result": {
+   "artifact": {
+    "path": "designs/onboarding-flow",
+    "category": "designs",
+    "slug": "onboarding-flow",
+    "title": "Onboarding flow",
+    "description": "Three screens for the first run: welcome, connect a repository, start a session",
+    "updated": "2026-11-27T11:45:00Z",
+    "created": "2026-11-27T09:20:00Z",
+    "has_page": true,
+    "url": "http://localhost:56317/a/designs/onboarding-flow/",
+    "thumb": "/api/thumb/designs/onboarding-flow?v=1797863181816",
+    "thumb_state": "ready",
+    "session": {
+     "id": "5e6f-design-4444",
+     "harness": "codex",
+     "herd": null,
+     "resume": null
+    },
+    "live_session": null,
+    "version": 0,
+    "author": null,
+    "comment_count": 1,
+    "links": {},
+    "sessions": [
+     {
+      "id": "5e6f-design-4444",
+      "harness": "codex",
+      "herd": null,
+      "cwd": null,
+      "resume": null,
+      "herd_session": null
+     }
+    ],
+    "comments": [
+     {
+      "id": "k0b9627176af5",
+      "at": "2026-12-21T14:26:21Z",
+      "author": "owner",
+      "text": "Three screens is one too many",
+      "delivery": {
+       "at": "2026-12-21T14:26:21.964Z",
+       "sent": false,
+       "to": null,
+       "command": null,
+       "why": "no_session"
+      },
+      "state": "not_sent",
+      "note": "No session herd started made this artifact, so herd sent it nothing."
+     }
+    ],
+    "comment_to": null,
+    "comment_note": "No session herd started made this artifact, so herd sent it nothing.",
+    "comment_quiet_s": 30
+   }
+  }
+ }
+}

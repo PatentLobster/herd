@@ -1,0 +1,28 @@
+[package]
+name = "herd-profile"
+version = "0.1.0"
+description = "herd's profile directory: files, validation, acknowledgement classes, decide(), harness manifests, templates"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+name = "herd_profile"
+path = "src/lib.rs"
+
+[dependencies]
+herd-protocol = { path = "../herd-protocol" }
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+toml = { version = "0.8", default-features = false, features = ["display", "parse"] }
+# Format-preserving edits of the owner's files from the board (edit.rs): comments stay.
+toml_edit = { version = "0.22", default-features = false, features = ["display", "parse"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+herd-testkit = { path = "../herd-testkit" }
+tempfile = "3"

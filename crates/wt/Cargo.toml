@@ -1,0 +1,28 @@
+[package]
+name = "wt"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+description = "Keeps git worktrees in one place and parent checkouts on their default branch; guard hook for agent harnesses"
+publish = false
+
+[lib]
+name = "wt"
+path = "src/lib.rs"
+
+[[bin]]
+name = "wt"
+path = "src/main.rs"
+
+[dependencies]
+libc = "0.2"
+regex-lite = "0.1"
+ruzstd = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+toml = { version = "0.8", default-features = false, features = ["parse"] }
+
+[dev-dependencies]
+# Only for tests/herd_seam.rs, which runs herd's `wt` seam against this binary.
+herd-exec = { path = "../herd-exec" }
+tempfile = "3"

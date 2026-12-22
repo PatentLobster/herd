@@ -1,0 +1,93 @@
+{
+ "label": "board.get.live",
+ "method": "board.get",
+ "params": {},
+ "response": {
+  "id": "r208",
+  "result": {
+   "cursor": "ff6bda35:60",
+   "profile": "example",
+   "paused": false,
+   "away_until": null,
+   "herdr": "connected",
+   "forge": "ok",
+   "web_session": true,
+   "sections": {
+    "needs_you": [],
+    "notices": [],
+    "safe_to_close": [],
+    "finished": [
+     {
+      "key": "session:s_01M8MJAX0NTQ7R488RV40QZF1R",
+      "why": null,
+      "text": null,
+      "session": {
+       "id": "s_01M8MJAX0NTQ7R488RV40QZF1R",
+       "name": "demo-plan",
+       "role": "planner",
+       "status": "idle",
+       "item": null
+      },
+      "item": null,
+      "commands": []
+     },
+     {
+      "key": "session:s_01M8MJAZFK5TJVQWHH1HBBWP9Z",
+      "why": null,
+      "text": null,
+      "session": {
+       "id": "s_01M8MJAZFK5TJVQWHH1HBBWP9Z",
+       "name": "demo-3b",
+       "role": "worker",
+       "status": "idle",
+       "item": "demo/3b"
+      },
+      "item": {
+       "id": "demo/3b"
+      },
+      "commands": []
+     }
+    ],
+    "working": [],
+    "stale": [],
+    "idle": []
+   },
+   "orphans": [],
+   "plans": [
+    {
+     "id": "adhoc",
+     "title": "Ad hoc",
+     "state": "active",
+     "planner": null,
+     "counts": {
+      "blocked": 0,
+      "closed": 0,
+      "done": 0,
+      "draft": 0,
+      "ready": 0,
+      "running": 0,
+      "todo": 0
+     },
+     "startable": []
+    },
+    {
+     "id": "demo",
+     "title": "",
+     "state": "active",
+     "planner": "s_01M8MJAX0NTQ7R488RV40QZF1R",
+     "counts": {
+      "blocked": 0,
+      "closed": 0,
+      "done": 0,
+      "draft": 0,
+      "ready": 0,
+      "running": 1,
+      "todo": 0
+     },
+     "startable": []
+    }
+   ],
+   "unseen": 0
+  }
+ }
+}

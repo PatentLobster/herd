@@ -1,0 +1,70 @@
+{
+ "label": "policy.show.kind",
+ "method": "policy.show",
+ "params": {
+  "kind": "session.close"
+ },
+ "response": {
+  "id": "r224",
+  "result": {
+   "paused": false,
+   "levels": {
+    "close.done": "suggest",
+    "dispatch.next": "suggest",
+    "merge": "off",
+    "nudge.ci": "suggest",
+    "nudge.comments": "suggest",
+    "nudge.conflict": "suggest",
+    "nudge.continue": "suggest",
+    "nudge.report": "suggest",
+    "pr_session.start": "click",
+    "review.start": "suggest",
+    "session.close": "click",
+    "session.restart": "suggest",
+    "session.start": "auto",
+    "session.wake": "click",
+    "worktree.remove": "suggest"
+   },
+   "grants": [],
+   "pending": [],
+   "away": {
+    "kinds": [
+     "nudge.ci",
+     "nudge.conflict",
+     "nudge.comments",
+     "nudge.continue",
+     "close.done",
+     "session.wake"
+    ],
+    "new_work": [
+     "dispatch.next"
+    ],
+    "max_hours": 16,
+    "until": null
+   },
+   "kind": "session.close",
+   "class": "act",
+   "level": "click",
+   "trace": [
+    {
+     "layer": "compiled",
+     "level": "click"
+    },
+    {
+     "layer": "profile",
+     "level": "click",
+     "file": "policy.toml",
+     "acknowledged": true
+    },
+    {
+     "layer": "grants",
+     "none": true
+    },
+    {
+     "layer": "pause",
+     "paused": false
+    }
+   ]
+  }
+ }
+}

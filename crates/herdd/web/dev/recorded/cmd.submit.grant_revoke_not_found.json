@@ -1,0 +1,21 @@
+{
+ "label": "cmd.submit.grant_revoke_not_found",
+ "method": "cmd.submit",
+ "params": {
+  "id": "c_01M8MJBS4N8C3HQM9W3S4QB1WE",
+  "kind": "grant.revoke",
+  "params": {
+   "grant": "c_01JFA1B2C3D4E5F6G7H8J9KZZZ"
+  }
+ },
+ "response": {
+  "id": "r250",
+  "error": {
+   "code": "not_found",
+   "message": "no grant c_01JFA1B2C3D4E5F6G7H8J9KZZZ",
+   "detail": {
+    "grant": "c_01JFA1B2C3D4E5F6G7H8J9KZZZ"
+   }
+  }
+ }
+}

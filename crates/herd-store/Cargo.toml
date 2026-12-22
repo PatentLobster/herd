@@ -1,0 +1,35 @@
+[package]
+name = "herd-store"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "herdd's store: the only code that touches the database"
+publish = false
+
+[lib]
+name = "herd_store"
+path = "src/lib.rs"
+
+# Test and measurement helper. Not part of the library's surface: it is the
+# process that the kill test kills, the second process of the lock tests and
+# the program behind the numbers in README.md.
+[[bin]]
+name = "herd-store-tool"
+path = "src/bin/herd-store-tool.rs"
+
+[dependencies]
+# The value sets, identifier forms and cursors (re-exported from `model`).
+herd-protocol = { path = "../herd-protocol" }
+# The engine, pinned exactly. No type of this crate appears in the public API.
+rusqlite = { version = "=0.43.0", default-features = false, features = ["bundled", "backup", "cache"] }
+libc = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+
+[dev-dependencies]
+tempfile = "3"
+# Tests run with serde_json's `preserve_order` on: any crate in herdd's
+# dependency graph can switch that feature on for everyone (Cargo unifies
+# features), and the canonical JSON form must not depend on it. See
+# `model::tests::json_keys_are_sorted_whatever_order_the_map_keeps`.
+serde_json = { version = "1", features = ["raw_value", "preserve_order"] }

@@ -1,0 +1,41 @@
+{
+ "label": "cmd.submit.grant_revoke",
+ "method": "cmd.submit",
+ "params": {
+  "id": "c_01M8MJBS4M4B47Z1292PB3JXNP",
+  "kind": "grant.revoke",
+  "params": {
+   "origin": "away"
+  }
+ },
+ "response": {
+  "id": "r249",
+  "result": {
+   "command": {
+    "id": "c_01M8MJBS4M4B47Z1292PB3JXNP",
+    "kind": "grant.revoke",
+    "class": "tighten",
+    "params": {
+     "origin": "away"
+    },
+    "actor": {
+     "kind": "owner",
+     "id": ""
+    },
+    "channel": "web",
+    "cause": null,
+    "status": "done",
+    "level": null,
+    "reason": null,
+    "rendered": null,
+    "created_at": "2026-11-29T21:11:18.932Z",
+    "expires_at": null,
+    "result": {
+     "revoked": [
+      "c_01M8MJBS4GTF3ATM4SAQS18AQ7"
+     ]
+    }
+   }
+  }
+ }
+}

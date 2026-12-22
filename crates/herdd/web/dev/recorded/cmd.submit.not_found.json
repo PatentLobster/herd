@@ -1,0 +1,21 @@
+{
+ "label": "cmd.submit.not_found",
+ "method": "cmd.submit",
+ "params": {
+  "id": "c_01M8KH1QW8C23EJ1ERC7ZCFMWZ",
+  "kind": "pane.focus",
+  "params": {
+   "session": "w9:p9"
+  }
+ },
+ "response": {
+  "id": "r243",
+  "error": {
+   "code": "not_found",
+   "message": "no session herd started is named w9:p9 or runs in pane w9:p9",
+   "detail": {
+    "session": "w9:p9"
+   }
+  }
+ }
+}

@@ -1,0 +1,120 @@
+{
+ "label": "board.get.away",
+ "method": "board.get",
+ "params": {},
+ "response": {
+  "id": "r247",
+  "result": {
+   "cursor": "ff6bda35:82",
+   "profile": "example",
+   "paused": false,
+   "away_until": "2026-11-29T23:11:18.928Z",
+   "herdr": "connected",
+   "forge": "ok",
+   "web_session": true,
+   "sections": {
+    "needs_you": [
+     {
+      "key": "session:s_01M8MJAX0NTQ7R488RV40QZF1R",
+      "why": "blocked",
+      "text": "Which file should the widget live in?",
+      "session": {
+       "id": "s_01M8MJAX0NTQ7R488RV40QZF1R",
+       "name": "demo-plan",
+       "role": "planner",
+       "status": "blocked",
+       "item": null
+      },
+      "item": null,
+      "commands": []
+     },
+     {
+      "key": "command:c_01M8MJBS3H0PFH7FD3Y86FX3VH",
+      "why": "suggestion",
+      "text": "paused",
+      "session": {
+       "id": "s_01M8MJAX0NTQ7R488RV40QZF1R"
+      },
+      "item": null,
+      "commands": [
+       {
+        "id": "c_01M8MJBS3H0PFH7FD3Y86FX3VH",
+        "kind": "session.close",
+        "level": "click"
+       }
+      ]
+     }
+    ],
+    "notices": [
+     {
+      "key": "event:0000feed.ff6bda35.80",
+      "why": "notice",
+      "text": "herd resumed",
+      "session": null,
+      "item": null,
+      "commands": [],
+      "since": "2026-11-29T21:11:18.926Z"
+     }
+    ],
+    "safe_to_close": [],
+    "finished": [
+     {
+      "key": "session:s_01M8MJAZFK5TJVQWHH1HBBWP9Z",
+      "why": null,
+      "text": null,
+      "session": {
+       "id": "s_01M8MJAZFK5TJVQWHH1HBBWP9Z",
+       "name": "demo-3b",
+       "role": "worker",
+       "status": "idle",
+       "item": "demo/3b"
+      },
+      "item": {
+       "id": "demo/3b"
+      },
+      "commands": []
+     }
+    ],
+    "working": [],
+    "stale": [],
+    "idle": []
+   },
+   "orphans": [],
+   "plans": [
+    {
+     "id": "adhoc",
+     "title": "Ad hoc",
+     "state": "active",
+     "planner": null,
+     "counts": {
+      "blocked": 0,
+      "closed": 0,
+      "done": 0,
+      "draft": 0,
+      "ready": 0,
+      "running": 0,
+      "todo": 0
+     },
+     "startable": []
+    },
+    {
+     "id": "demo",
+     "title": "",
+     "state": "active",
+     "planner": "s_01M8MJAX0NTQ7R488RV40QZF1R",
+     "counts": {
+      "blocked": 0,
+      "closed": 0,
+      "done": 0,
+      "draft": 0,
+      "ready": 0,
+      "running": 1,
+      "todo": 0
+     },
+     "startable": []
+    }
+   ],
+   "unseen": 1
+  }
+ }
+}

@@ -1,0 +1,26 @@
+[package]
+name = "artifacts"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.82"
+description = "Local store and loopback server for pages and files that coding agents produce"
+publish = false
+
+[lib]
+name = "artifacts"
+path = "src/lib.rs"
+
+[[bin]]
+name = "artifacts"
+path = "src/main.rs"
+
+# Why each dependency is here is in README.md ("Dependencies").
+[dependencies]
+libc = "0.2"
+png = "0.17"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order", "arbitrary_precision"] }
+toml = { version = "0.8", default-features = false, features = ["parse"] }
+
+[dev-dependencies]
+tempfile = "3"

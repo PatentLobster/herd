@@ -1,0 +1,106 @@
+{
+ "label": "items.get",
+ "method": "items.get",
+ "params": {
+  "item": "demo/3b"
+ },
+ "response": {
+  "id": "r229",
+  "result": {
+   "item": {
+    "id": "demo/3b",
+    "plan": "demo",
+    "key": "3b",
+    "title": "Add the widget",
+    "done_rule": "manual",
+    "state": "running",
+    "repo": null,
+    "ticket": null,
+    "branch": null,
+    "pr": null,
+    "head_sha": null,
+    "land_sha": null,
+    "verdict": null,
+    "depends_on": [],
+    "startable": false,
+    "note_path": null,
+    "session": "s_01M8KH0TZ554PPWWFEJ4CD3A47",
+    "updated_at": "2026-11-29T11:28:37.662Z"
+   },
+   "reports": [],
+   "sessions": [
+    {
+     "id": "s_01M8KH0TZ554PPWWFEJ4CD3A47",
+     "harness": "claude",
+     "harness_session": "8caa4483-78f2-46da-951d-1280c58cde6d",
+     "role": "worker",
+     "name": "demo-3b",
+     "plan": "demo",
+     "item": "demo/3b",
+     "state": "live",
+     "status": "idle",
+     "blocked_kind": null,
+     "pane": "w2:p2",
+     "where": null,
+     "perm": "reviewed",
+     "contract_via": null,
+     "resume": null
+    }
+   ],
+   "incidents": [
+    {
+     "id": 3,
+     "kind": "session.turn_done",
+     "subject": "session:s_01M8KH0TZ554PPWWFEJ4CD3A47",
+     "open": true
+    }
+   ],
+   "commands": [
+    {
+     "id": "c_01M8KH0TYYTF4DDJERRDTZZV2Q",
+     "kind": "session.start",
+     "class": "act",
+     "params": {
+      "harness": "claude",
+      "item": "demo/3b",
+      "perm": "reviewed",
+      "plan": "demo",
+      "role": "worker"
+     },
+     "actor": {
+      "kind": "session",
+      "id": "s_01M8KH0T3DDPT77FXB02BCDMDS"
+     },
+     "channel": "socket",
+     "cause": null,
+     "status": "done",
+     "level": "auto",
+     "reason": null,
+     "rendered": "Read /work/herd-home/state/contracts/s_01M8KH0TZ554PPWWFEJ4CD3A47.md and follow it. Your item is demo/3b of plan demo. Run `herd contract` to re-read your rules.\n",
+     "created_at": "2026-11-29T11:28:37.350Z",
+     "expires_at": "2026-11-29T11:38:37.350Z",
+     "result": {
+      "harness": "claude",
+      "harness_session": "8caa4483-78f2-46da-951d-1280c58cde6d",
+      "name": "demo-3b",
+      "pane": "w2:p2",
+      "prompt_started": true,
+      "session": "s_01M8KH0TZ554PPWWFEJ4CD3A47",
+      "steps": [
+       "cwd",
+       "render",
+       {
+        "pane": "w2:p2"
+       },
+       "shell",
+       "agent.start",
+       "ready",
+       "bound",
+       "typed"
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

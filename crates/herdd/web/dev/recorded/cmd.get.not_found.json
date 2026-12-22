@@ -1,0 +1,17 @@
+{
+ "label": "cmd.get.not_found",
+ "method": "cmd.get",
+ "params": {
+  "id": "c_01JFA1B2C3D4E5F6G7H8J9KZZZ"
+ },
+ "response": {
+  "id": "r227",
+  "error": {
+   "code": "not_found",
+   "message": "no command c_01JFA1B2C3D4E5F6G7H8J9KZZZ",
+   "detail": {
+    "command": "c_01JFA1B2C3D4E5F6G7H8J9KZZZ"
+   }
+  }
+ }
+}

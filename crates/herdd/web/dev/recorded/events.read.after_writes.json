@@ -1,0 +1,422 @@
+{
+ "label": "events.read.after_writes",
+ "method": "events.read",
+ "params": {
+  "since": "2d9fdcce:61",
+  "limit": 250
+ },
+ "response": {
+  "id": "r255",
+  "result": {
+   "events": [
+    {
+     "id": "0000feed.2d9fdcce.62",
+     "cursor": "2d9fdcce:62",
+     "ts": "2026-11-29T11:29:06.942Z",
+     "profile": "example",
+     "kind": "session.status",
+     "actor": {
+      "kind": "session",
+      "id": "s_01M8KH0T3DDPT77FXB02BCDMDS"
+     },
+     "channel": "socket",
+     "cause": null,
+     "subject": {
+      "plan": "demo",
+      "session": "s_01M8KH0T3DDPT77FXB02BCDMDS"
+     },
+     "payload": {
+      "blocked_kind": "question",
+      "status": "blocked",
+      "text": "Which file should the widget live in?"
+     }
+    },
+    {
+     "id": "0000feed.2d9fdcce.63",
+     "cursor": "2d9fdcce:63",
+     "ts": "2026-11-29T11:29:06.942Z",
+     "profile": "example",
+     "kind": "signal.session.blocked",
+     "actor": {
+      "kind": "session",
+      "id": "s_01M8KH0T3DDPT77FXB02BCDMDS"
+     },
+     "channel": "socket",
+     "cause": null,
+     "subject": {
+      "plan": "demo",
+      "session": "s_01M8KH0T3DDPT77FXB02BCDMDS"
+     },
+     "payload": {
+      "head": "1795951746942",
+      "incident": 4,
+      "source": "ask",
+      "subject": "session:s_01M8KH0T3DDPT77FXB02BCDMDS"
+     }
+    },
+    {
+     "id": "0000feed.2d9fdcce.64",
+     "cursor": "2d9fdcce:64",
+     "ts": "2026-11-29T11:29:06.947Z",
+     "profile": "example",
+     "kind": "message.posted",
+     "actor": {
+      "kind": "owner",
+      "id": ""
+     },
+     "channel": "web",
+     "cause": "c_01M8KH1QW3PK8FWE12M32KPN7Q",
+     "subject": {
+      "plan": "demo",
+      "item": "demo/3b",
+      "session": "s_01M8KH0TZ554PPWWFEJ4CD3A47"
+     },
+     "payload": {
+      "from": "owner",
+      "text": "The spec moved to docs/spec.md."
+     }
+    },
+    {
+     "id": "0000feed.2d9fdcce.65",
+     "cursor": "2d9fdcce:65",
+     "ts": "2026-11-29T11:29:06.950Z",
+     "profile": "example",
+     "kind": "cmd.decided",
+     "actor": {
+      "kind": "owner",
+      "id": ""
+     },
+     "channel": "web",
+     "cause": "c_01M8KH1QW5JFM43X1DCQTB6GJB",
+     "subject": {
+      "plan": "demo",
+      "item": "demo/3b",
+      "session": "s_01M8KH0TZ554PPWWFEJ4CD3A47"
+     },
+     "payload": {
+      "command": "c_01M8KH1QW5JFM43X1DCQTB6GJB",
+      "kind": "pane.reply",
+      "status": "approved"
+     }
+    },
+    {
+     "id": "0000feed.2d9fdcce.66",
+     "cursor": "2d9fdcce:66",
+     "ts": "2026-11-29T11:29:06.950Z",
+     "profile": "example",
+     "kind": "cmd.decided",
+     "actor": {
+      "kind": "owner",
+      "id": ""
+     },
+     "channel": "web",
+     "cause": "c_01M8KH1QW6ZR1G2Q7VHXAEK4TR",
+     "subject": {
+      "plan": "demo",
+      "item": "demo/3b",
+      "session": "s_01M8KH0TZ554PPWWFEJ4CD3A47"
+     },
+     "payload": {
+      "command": "c_01M8KH1QW6ZR1G2Q7VHXAEK4TR",
+      "kind": "pane.focus",
+      "status": "approved"
+     }
+    },
+    {
+     "id": "0000feed.2d9fdcce.67",
+     "cursor": "2d9fdcce:67",
+     "ts": "2026-11-29T11:29:06.951Z",
+     "profile": "example",
+     "kind": "cmd.started",
+     "actor": {
+      "kind": "herdd",
+      "id": ""
+     },
+     "channel": "internal",
+     "cause": "c_01M8KH1QW6ZR1G2Q7VHXAEK4TR",
+     "subject": {
+      "plan": "demo",
+      "item": "demo/3b",
+      "session": "s_01M8KH0TZ554PPWWFEJ4CD3A47"
+     },
+     "payload": {
+      "command": "c_01M8KH1QW6ZR1G2Q7VHXAEK4TR",
+      "kind": "pane.focus",
+      "status": "running"
+     }
+    },
+    {
+     "id": "0000feed.2d9fdcce.68",
+     "cursor": "2d9fdcce:68",
+     "ts": "2026-11-29T11:29:06.951Z",
+     "profile": "example",
+     "kind": "cmd.started",
+     "actor": {
+      "kind": "herdd",
+      "id": ""
+     },
+     "channel": "internal",
+     "cause": "c_01M8KH1QW5JFM43X1DCQTB6GJB",
+     "subject": {
+      "plan": "demo",
+      "item": "demo/3b",
+      "session": "s_01M8KH0TZ554PPWWFEJ4CD3A47"
+     },
+     "payload": {
+      "command": "c_01M8KH1QW5JFM43X1DCQTB6GJB",
+      "kind": "pane.reply",
+      "status": "running"
+     }
+    },
+    {
+     "id": "0000feed.2d9fdcce.69",
+     "cursor": "2d9fdcce:69",
+     "ts": "2026-11-29T11:29:06.952Z",
+     "profile": "example",
+     "kind": "cmd.finished",
+     "actor": {
+      "kind": "herdd",
+      "id": ""
+     },
+     "channel": "internal",
+     "cause": "c_01M8KH1QW6ZR1G2Q7VHXAEK4TR",
+     "subject": {
+      "plan": "demo",
+      "item": "demo/3b",
+      "session": "s_01M8KH0TZ554PPWWFEJ4CD3A47"
+     },
+     "payload": {
+      "command": "c_01M8KH1QW6ZR1G2Q7VHXAEK4TR",
+      "kind": "pane.focus",
+      "status": "done"
+     }
+    },
+    {
+     "id": "0000feed.2d9fdcce.70",
+     "cursor": "2d9fdcce:70",
+     "ts": "2026-11-29T11:29:06.953Z",
+     "profile": "example",
+     "kind": "policy.tightened",
+     "actor": {
+      "kind": "owner",
+      "id": ""
+     },
+     "channel": "web",
+     "cause": "c_01M8KH1QW9VDW1EMQRQ2CWE8D4",
+     "subject": {},
+     "payload": {
+      "detail": "lunch break",
+      "what": "pause"
+     }
+    },
+    {
+     "id": "0000feed.2d9fdcce.71",
+     "cursor": "2d9fdcce:71",
+     "ts": "2026-11-29T11:29:06.956Z",
+     "profile": "example",
+     "kind": "cmd.decided",
+     "actor": {
+      "kind": "owner",
+      "id": ""
+     },
+     "channel": "web",
+     "cause": "c_01M8KH1QWCHC9QEV2051Z0YVGG",
+     "subject": {
+      "plan": "demo",
+      "session": "s_01M8KH0T3DDPT77FXB02BCDMDS"
+     },
+     "payload": {
+      "command": "c_01M8KH1QWCHC9QEV2051Z0YVGG",
+      "kind": "session.close",
+      "level": "click",
+      "reason": "paused",
+      "status": "suggested"
+     }
+    },
+    {
+     "id": "0000feed.2d9fdcce.72",
+     "cursor": "2d9fdcce:72",
+     "ts": "2026-11-29T11:29:06.958Z",
+     "profile": "example",
+     "kind": "policy.loosened",
+     "actor": {
+      "kind": "owner",
+      "id": ""
+     },
+     "channel": "web",
+     "cause": "c_01M8KH1QWDJJQ5XK19P8WQ9FJM",
+     "subject": {},
+     "payload": {
+      "what": "resume"
+     }
+    },
+    {
+     "id": "0000feed.2d9fdcce.73",
+     "cursor": "2d9fdcce:73",
+     "ts": "2026-11-29T11:29:06.979Z",
+     "profile": "example",
+     "kind": "policy.tightened",
+     "actor": {
+      "kind": "local",
+      "id": ""
+     },
+     "channel": "socket",
+     "cause": "c_01M8KH1QWWY8H2C1H1Y3MF8255",
+     "subject": {},
+     "payload": {
+      "detail": "from a shell",
+      "what": "pause"
+     }
+    },
+    {
+     "id": "0000feed.2d9fdcce.74",
+     "cursor": "2d9fdcce:74",
+     "ts": "2026-11-29T11:29:06.997Z",
+     "profile": "example",
+     "kind": "cmd.decided",
+     "actor": {
+      "kind": "local",
+      "id": ""
+     },
+     "channel": "socket",
+     "cause": "c_01M8KH1QXFHT216Y2M6PDPJTZB",
+     "subject": {},
+     "payload": {
+      "command": "c_01M8KH1QXFHT216Y2M6PDPJTZB",
+      "kind": "policy.resume",
+      "reason": "the owner confirms in the web app",
+      "status": "suggested"
+     }
+    },
+    {
+     "id": "0000feed.2d9fdcce.75",
+     "cursor": "2d9fdcce:75",
+     "ts": "2026-11-29T11:29:06.999Z",
+     "profile": "example",
+     "kind": "cmd.approved",
+     "actor": {
+      "kind": "owner",
+      "id": ""
+     },
+     "channel": "web",
+     "cause": "c_01M8KH1QXFHT216Y2M6PDPJTZB",
+     "subject": {},
+     "payload": {
+      "command": "c_01M8KH1QXFHT216Y2M6PDPJTZB",
+      "kind": "policy.resume",
+      "reason": "the owner confirms in the web app",
+      "status": "done"
+     }
+    },
+    {
+     "id": "0000feed.2d9fdcce.76",
+     "cursor": "2d9fdcce:76",
+     "ts": "2026-11-29T11:29:06.999Z",
+     "profile": "example",
+     "kind": "cmd.finished",
+     "actor": {
+      "kind": "owner",
+      "id": ""
+     },
+     "channel": "web",
+     "cause": "c_01M8KH1QXFHT216Y2M6PDPJTZB",
+     "subject": {},
+     "payload": {
+      "command": "c_01M8KH1QXFHT216Y2M6PDPJTZB",
+      "kind": "policy.resume",
+      "reason": "the owner confirms in the web app",
+      "status": "done"
+     }
+    },
+    {
+     "id": "0000feed.2d9fdcce.77",
+     "cursor": "2d9fdcce:77",
+     "ts": "2026-11-29T11:29:06.999Z",
+     "profile": "example",
+     "kind": "policy.loosened",
+     "actor": {
+      "kind": "owner",
+      "id": ""
+     },
+     "channel": "web",
+     "cause": "c_01M8KH1QXFHT216Y2M6PDPJTZB",
+     "subject": {},
+     "payload": {
+      "what": "resume"
+     }
+    },
+    {
+     "id": "0000feed.2d9fdcce.78",
+     "cursor": "2d9fdcce:78",
+     "ts": "2026-11-29T11:29:06.999Z",
+     "profile": "example",
+     "kind": "notice.raised",
+     "actor": {
+      "kind": "owner",
+      "id": ""
+     },
+     "channel": "web",
+     "cause": "c_01M8KH1QXFHT216Y2M6PDPJTZB",
+     "subject": {},
+     "payload": {
+      "kind": "loosened",
+      "text": "herd resumed"
+     }
+    },
+    {
+     "id": "0000feed.2d9fdcce.79",
+     "cursor": "2d9fdcce:79",
+     "ts": "2026-11-29T11:29:07.016Z",
+     "profile": "example",
+     "kind": "cmd.decided",
+     "actor": {
+      "kind": "local",
+      "id": ""
+     },
+     "channel": "socket",
+     "cause": "c_01M8KH1QY220QF6BRGKEC4YJY4",
+     "subject": {
+      "plan": "demo",
+      "item": "demo/3b",
+      "session": "s_01M8KH0TZ554PPWWFEJ4CD3A47"
+     },
+     "payload": {
+      "command": "c_01M8KH1QY220QF6BRGKEC4YJY4",
+      "kind": "session.close",
+      "level": "click",
+      "reason": "level click: waiting for the owner",
+      "status": "suggested"
+     }
+    },
+    {
+     "id": "0000feed.2d9fdcce.80",
+     "cursor": "2d9fdcce:80",
+     "ts": "2026-11-29T11:29:07.017Z",
+     "profile": "example",
+     "kind": "cmd.finished",
+     "actor": {
+      "kind": "owner",
+      "id": ""
+     },
+     "channel": "web",
+     "cause": "c_01M8KH1QY220QF6BRGKEC4YJY4",
+     "subject": {
+      "plan": "demo",
+      "item": "demo/3b",
+      "session": "s_01M8KH0TZ554PPWWFEJ4CD3A47"
+     },
+     "payload": {
+      "command": "c_01M8KH1QY220QF6BRGKEC4YJY4",
+      "kind": "session.close",
+      "level": "click",
+      "reason": "level click: waiting for the owner",
+      "status": "dismissed"
+     }
+    }
+   ],
+   "next": "2d9fdcce:80",
+   "head": "2d9fdcce:80",
+   "more": false
+  }
+ }
+}

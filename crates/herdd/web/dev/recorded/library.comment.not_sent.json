@@ -1,0 +1,28 @@
+{
+ "label": "library.comment.not_sent",
+ "method": "library.comment",
+ "params": {
+  "path": "designs/onboarding-flow",
+  "text": "Three screens is one too many"
+ },
+ "response": {
+  "id": "r218",
+  "result": {
+   "comment": {
+    "id": "k0b9627176af5",
+    "at": "2026-12-21T14:26:21Z",
+    "author": "owner",
+    "text": "Three screens is one too many",
+    "delivery": {
+     "at": "2026-12-21T14:26:21.964Z",
+     "sent": false,
+     "to": null,
+     "command": null,
+     "why": "no_session"
+    },
+    "state": "not_sent",
+    "note": "No session herd started made this artifact, so herd sent it nothing."
+   }
+  }
+ }
+}

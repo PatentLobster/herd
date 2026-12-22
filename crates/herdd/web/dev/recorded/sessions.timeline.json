@@ -1,0 +1,30 @@
+{
+ "label": "sessions.timeline",
+ "method": "sessions.timeline",
+ "params": {},
+ "response": {
+  "id": "r240",
+  "result": {
+   "since": "2026-11-30T04:45:00.000Z",
+   "until": "2026-11-30T10:45:00.000Z",
+   "bucket_s": 300,
+   "buckets": 72,
+   "sessions": [
+    {
+     "session": "s_01M8P0R8G8F5J3T92KQXTQ1AP7",
+     "owner": [],
+     "agent": [],
+     "nudge": []
+    },
+    {
+     "session": "s_01M8P0R9CS1F6C7HGCN9FSBQPN",
+     "owner": [
+      71
+     ],
+     "agent": [],
+     "nudge": []
+    }
+   ]
+  }
+ }
+}

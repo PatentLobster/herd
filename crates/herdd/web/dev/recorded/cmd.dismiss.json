@@ -1,0 +1,33 @@
+{
+ "label": "cmd.dismiss",
+ "method": "cmd.dismiss",
+ "params": {
+  "id": "c_01M8KH1QY220QF6BRGKEC4YJY4"
+ },
+ "response": {
+  "id": "r253",
+  "result": {
+   "command": {
+    "id": "c_01M8KH1QY220QF6BRGKEC4YJY4",
+    "kind": "session.close",
+    "class": "act",
+    "params": {
+     "session": "s_01M8KH0TZ554PPWWFEJ4CD3A47"
+    },
+    "actor": {
+     "kind": "local",
+     "id": ""
+    },
+    "channel": "socket",
+    "cause": null,
+    "status": "dismissed",
+    "level": "click",
+    "reason": "level click: waiting for the owner",
+    "rendered": null,
+    "created_at": "2026-11-29T11:29:07.016Z",
+    "expires_at": "2026-11-29T11:39:07.016Z",
+    "result": null
+   }
+  }
+ }
+}

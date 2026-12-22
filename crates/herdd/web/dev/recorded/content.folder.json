@@ -1,0 +1,18 @@
+{
+ "label": "content.folder",
+ "method": "GET content",
+ "params": {
+  "path": "/a/reviews/widget-review"
+ },
+ "response": {
+  "status": 301,
+  "headers": {
+   "content-security-policy": "sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads allow-forms; default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' http://localhost:<port>/a/reviews/widget-review/ https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://cdn.tailwindcss.com https://code.jquery.com; style-src 'unsafe-inline' http://localhost:<port>/a/reviews/widget-review/ https://fonts.googleapis.com; font-src http://localhost:<port>/a/reviews/widget-review/ data: https://fonts.gstatic.com; img-src http://localhost:<port>/a/reviews/widget-review/ http://localhost:<port>/_/wait/reviews/widget-review data: blob:; media-src http://localhost:<port>/a/reviews/widget-review/ data: blob:; connect-src http://localhost:<port>/a/reviews/widget-review/; frame-src http://localhost:<port>/a/reviews/widget-review/; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors http://localhost:<port> http://127.0.0.1:<port>",
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "permissions-policy": "camera=(), microphone=(), geolocation=(), usb=(), serial=(), hid=(), bluetooth=(), payment=()",
+   "cache-control": "no-store",
+   "location": "/a/reviews/widget-review/"
+  }
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "label": "sse.gap",
+ "method": "GET /api/events",
+ "params": {
+  "since": "ffffffff:5"
+ },
+ "response": [
+  {
+   "event": "gap",
+   "data": {
+    "code": "gap",
+    "message": "cursor is from another epoch",
+    "detail": {
+     "reason": "epoch_changed",
+     "oldest": "2d9fdcce:1",
+     "head": "2d9fdcce:82"
+    },
+    "next": "herd board --json"
+   }
+  }
+ ],
+ "http": {
+  "status": 200,
+  "contentType": "text/event-stream",
+  "cacheControl": "no-store"
+ }
+}

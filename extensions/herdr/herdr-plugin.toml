@@ -1,0 +1,49 @@
+# herd's herdr plugin: what needs you, in a pane beside your agents and one key away
+# (docs/guide/board.md, "herd in herdr").
+#
+# Link it from your herd checkout: herdr plugin link "$PWD/extensions/herdr"
+#
+# Every command goes through herd.sh, which finds Bun and herd and runs herd.ts. herdr runs
+# action commands in this folder, and pane commands in the pane's folder, so the pane names
+# the script by its full path.
+id = "herd"
+name = "herd"
+version = "0.1.0"
+min_herdr_version = "0.9.5"
+description = "What herd needs from you: the attention order beside your agents, the next one a key away, and take over."
+platforms = ["macos"]
+
+# The sidebar: herd's attention order, the top row being the next thing that needs you.
+[[panes]]
+id = "sidebar"
+title = "herd sidebar"
+placement = "split"
+command = ["sh", "-c", "exec sh \"$HERDR_PLUGIN_ROOT/herd.sh\" pane"]
+
+# Opens the sidebar beside the focused pane, or closes it.
+[[actions]]
+id = "sidebar"
+title = "herd: sidebar"
+contexts = ["pane", "workspace"]
+command = ["sh", "herd.sh", "sidebar"]
+
+# Brings the agent at the top of herd's attention order to the front.
+[[actions]]
+id = "next"
+title = "herd: next that needs me"
+contexts = ["pane", "workspace"]
+command = ["sh", "herd.sh", "next"]
+
+# Opens the board, whose Inbox starts with the top approval. Only the board approves.
+[[actions]]
+id = "approve"
+title = "herd: approve the top card on the board"
+contexts = ["pane", "workspace"]
+command = ["sh", "herd.sh", "approve"]
+
+# Takes over the session in the focused pane, as `herd take-over` does.
+[[actions]]
+id = "take-over"
+title = "herd: take over this session"
+contexts = ["pane"]
+command = ["sh", "herd.sh", "take-over"]

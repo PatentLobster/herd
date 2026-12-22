@@ -1,0 +1,184 @@
+# Levels, away set, caps and deny-lists (profile.md section 3). The kinds, their params, default
+# and maximum levels are defined once, in wire.md section 8.
+schema = 0
+
+[levels]                                 # one line per leveled act kind; missing = compiled default
+"session.start"    = "auto"              # a planner's `herd spawn` runs without asking once the
+"dispatch.next"    = "suggest"           # owner has approved this file in the web app; before that the
+"review.start"     = "suggest"           # compiled default, click, applies. session.close, pr_session.start
+"pr_session.start" = "click"             # and session.wake stay at "click": they get an approve button
+"session.restart"  = "suggest"
+"session.close"    = "click"
+"close.done"       = "suggest"
+"nudge.ci"         = "suggest"
+"nudge.conflict"   = "suggest"
+"nudge.comments"   = "suggest"
+"nudge.continue"   = "suggest"
+"nudge.report"     = "suggest"
+"session.wake"     = "click"
+"worktree.remove"  = "suggest"
+"pr.merge"         = "click"                # herd merges, or queues, a pull request only where [merge]
+                                            # below names its repository; at "click" you approve each
+
+[local]                                  # a "local" caller: your shell, or any process on herd's socket
+start = "click"                          # without a herd pane. "click": its session.start waits for an
+                                         # approve. "auto": it runs at session.start's level above, as
+                                         # a planner's spawn does. Raising it waits for your approve
+
+[away]                                   # what an away window may raise to "auto"
+kinds = ["nudge.ci", "nudge.conflict", "nudge.comments", "nudge.continue", "close.done", "session.wake"]
+new_work = ["dispatch.next"]             # added only when the window is opened with --new-work
+max_hours = 16
+
+[caps]
+"nudge.continue" = { per_session = 2 }
+"nudge.comments" = { per_session = 3 }
+"session.wake"   = { per_session = 2 }      # typed pointer lines per session; one per unread head
+
+# [dispatch]                             # herd files dispatch.next only when this table is here. Take
+# max_workers = 2                        # the "#" off these three lines and herd asks for the worker of
+# max_workers_per_plan = 0               # each item that becomes ready, at the level of "dispatch.next"
+                                         # above. max_workers is what lets herd start an item by itself,
+                                         # while fewer workers than this run across every plan. Without
+                                         # it (or at 0) herd only files cards, at any level and in any
+                                         # away window. max_workers_per_plan narrows that in one plan;
+                                         # 0 = no limit of its own. Adding the table, and setting or
+                                         # raising max_workers, waits for your approve; taking either
+                                         # out, or lowering max_workers, holds at once
+
+# [cleanup]                              # herd files close.done for a finished worker or reviewer
+                                         # only when this table is here, and after that close
+                                         # worktree.remove for its worktree when wt says it can go:
+                                         # merged, clean, nothing unpushed. Each runs at its level
+                                         # above. Adding the table waits for your approve; taking it
+                                         # out holds at once. Before a removal herd keeps a rescue:
+                                         # a ref refs/herd/rescue/... to the worktree's head, and a
+                                         # copy of its ignored files under state/rescue/
+# rescue_days = 30                       # days herd keeps a rescue (1 to 3650); applies at once
+# rescue_max_mb = 64                     # the most of a worktree's ignored files herd copies, in MB
+                                         # (0 to 4096); the smallest go first
+
+# [reviews]                              # herd starts a reviewer only when this table is here. Take
+# rounds = 2                             # the "#" off these two lines and herd files review.start each
+                                         # time the ready gate passes a head with no verdict yet, at
+                                         # the level of "review.start" above, for at most this many
+                                         # heads of one item; past that it tells you. Adding the
+                                         # table, or raising rounds, waits for your approve; taking
+                                         # it out, or lowering rounds, holds at once
+
+# [hand_back]                            # what herd does, after you hand a session back, with the
+# parked = "cards"                       # nudges, wakes and closes it parked while you held it
+                                         # (profile.md section 3, "[hand_back]"). "cards" (the
+                                         # default) files each again as a card for your click;
+                                         # "type" files each at its level, so one at auto is typed
+                                         # after your note; "drop" files none. "type" waits for
+                                         # your approve; "cards" and "drop" apply at once
+
+[deny]
+repos = ["example-org/infra"]            # no kind that touches the forge or git acts here,
+                                         # unless a live grant names the repository
+
+[hard_stops]                             # files no lane's light may reach. While you have a lane, herd
+paths = ["AGENTS.md", "CLAUDE.md", ".claude/**", ".github/**"]
+                                         # forces an item Lit when its pull request changes one, at
+                                         # each new head, until you clear it. A glob with no "/" matches
+                                         # a file's name in any folder; one with a "/" the path from the
+                                         # root. Adding one holds at once; taking one out waits. These
+                                         # four are the agents' own instructions and your CI. Add your
+                                         # infrastructure code if a lane could reach it, such as:
+# paths = ["AGENTS.md", "CLAUDE.md", ".claude/**", ".github/**", "*.tf", "helm/**"]
+
+# [merge]                                # what pr.merge does, per repository; herd merges nothing in
+# queue = ["example-org/app"]            # a repository neither list names. queue: add the pull
+# direct = ["example-org/docs"]          # request to the merge queue once it is approved. direct:
+                                         # merge it, with the method GitHub gives as the default
+                                         # there. Either names the head the ready gate passed, and
+                                         # GitHub refuses if the head moved. Adding a repository, or
+                                         # moving one from queue to direct, waits for your approve
+
+[breakers]                               # when herd hands an item back to you and stops working it
+ci_rounds = 2                            # by itself: after this many heads of its pull request fail
+no_progress = 4                          # CI the same way, or after its worker finished this many
+                                         # turns with no new commit on its branch, once herd nudged
+                                         # or woke it. A usage limit the harness reports trips it
+                                         # too. 0 = never. A lower number holds at once; a higher
+                                         # one or 0 waits
+fix_rounds = 2                           # The rest act only on an item in a dim or dark lane: after
+foreign_commits = true                   # reviewers asked to fix this many heads, when a commit your
+red_base = true                          # [forge] account didn't make lands on the pull request, when
+out_of_scope = true                      # the base branch fails its checks, or when it changes a
+                                         # file outside the lane's paths. false = never; true holds
+                                         # at once, false waits
+
+[backpressure]                           # review backpressure: once this many pull requests and items
+waiting = 5                              # wait for you (an item that is ready, a draft with a merge
+                                         # verdict, a pull request approved with green checks), a
+                                         # start of new work in a dim or dark lane waits for you as
+                                         # a suggestion, until fewer wait. Lit lanes go on as before.
+                                         # A lower number holds at once; a higher one, or taking the
+                                         # table out, waits for your approve
+
+# Lanes (profile.md section 3, "Lanes"): a group of items whose levels you raise together for a
+# while. herd has no lane until you write one, and a lane changes nothing while its light is Lit.
+# An item is in the first lane that matches it; an item in no lane is always Lit.
+#
+# [[lane]]
+# name = "docs"
+# match = { repo = "example-org/docs" }  # any of repo, plan, kind (pr, direct, research, task) and
+#                                        # paths (globs every file of the item's pull request must
+#                                        # match); no match covers every item
+# dim = { "nudge.continue" = "click" }   # what the dim light raises for this lane's items
+# dark = { "nudge.continue" = "auto", "nudge.ci" = "auto", "session.wake" = "auto" }
+# max_hours = 8                          # the longest a switch of this lane may last
+# max_risk = 40                          # optional: items whose pull request is labelled risk:N above
+#                                        # this, or not labelled, stay Lit (max_complexity likewise)
+# max_lines = 400                        # optional: items whose pull request changes more lines than
+#                                        # this (added and deleted) stay Lit (max_files likewise).
+#                                        # Past a label or a size, herd holds the item Lit until you
+#                                        # clear it, even once the label or the size comes back
+# shadow = true                          # optional: while the lane is not dark, each command about
+#                                        # its items records what dark would do; nothing more
+# sandbox = true                         # optional: false starts its sessions without the sandbox
+#                                        # while it is dim or dark, and waits for your approve
+# schedule = { days = ["mon", "tue", "wed", "thu", "fri"], from = "23:00", until = "07:00", light = "dark" }
+#                                        # optional: the lane opens by itself at from on those days,
+#                                        # until until, in the machine's time zone (or timezone =
+#                                        # "Europe/Paris"). Each opening is an event and a notice;
+#                                        # skip one on the board. Nothing opens while herd is paused
+#
+# [band_labels]                          # the labels max_risk and max_complexity read: the prefix,
+# risk = "risk:"                         # then the number (risk:30). These are the defaults; another
+# complexity = "complexity:"             # prefix waits for your approve
+#
+# [presets.night]                        # Presets (profile.md section 3, "Presets"): lights you set
+# lights = { docs = "dark" }             # with one click, herd lane --preset night or a button under
+# until = "07:00"                        # Settings, until a time or for a while (for = "8h"). Today
+#                                        # (every lane Lit) is built in; a lane a preset doesn't name
+#                                        # is Lit under it. A new preset or a darker light waits for
+#                                        # your approve; taking one out or a lighter light holds at once
+#
+# [budget]                               # Budgets (profile.md section 3, "[budget]"): what a lane's
+# warn_percent = 80                      # sessions may spend in a local day, in US dollars, by the
+# lanes = { docs = 5.0 }                 # ledger herd reads from their transcripts with your
+#                                        # [prices] (profile.toml). At warn_percent herd tells you;
+#                                        # at the budget a start of new work in the lane waits for
+#                                        # you until midnight, whatever its light. Running sessions
+#                                        # go on. A new or lower budget holds at once; a higher one,
+#                                        # or taking one out, waits for your approve
+# total = 20.0                           # optional: the same for everything herd counts in a day,
+#                                        # every lane, items in none and herd's own calls
+# item = 10.0                            # optional: each time an item's sessions spend this much
+#                                        # more in all, herd holds the item Lit and starts,
+#                                        # restarts, nudges and wakes nothing for it until you lift
+#                                        # the hold
+#
+# [grades]                               # Grades (profile.md section 3, "[grades]"): each lane over its
+# runs = 20                              # last 30 runs, held to this bar. A run is an item a reviewer
+# pass = 90                              # gave a counted verdict that is now done or closed. A lane
+# false_positives = 5                    # meets the bar when review passed more than pass% of at least
+# overrides = 10                         # runs runs, and fewer than false_positives% and overrides%
+# audit = 50                             # were false positives or your overrides. herd sets a switched
+#                                        # lane below the bar Lit, and tells you once when a lane meets
+#                                        # it; only you set a light darker. herd's own merges in a lane
+#                                        # wait for your click until audit of its items are done. A new
+#                                        # or stricter bar holds at once; a looser one waits

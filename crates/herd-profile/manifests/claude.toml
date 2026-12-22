@@ -1,0 +1,79 @@
+manifest = 0
+id = "claude"
+display = "Claude Code"
+herdr_kind = "claude"
+roles = ["planner", "worker", "reviewer", "desk", "routine"]
+notes = [
+  "Claude Code's own shell sandbox blocks herdd's socket unless its settings allow it; herd's settings for a dim or dark lane do.",
+  "A new git repository shows a trust dialog whose default answer exits Claude.",
+  "The contract flag's text is frozen per conversation.",
+  "The owner's own hooks run in every herd-started session.",
+]
+
+[probe]
+version_args = ["--version"]
+tested = "=2.1.351"                  # one exact version; the 2.1.325 and 2.1.330 sets stay built in
+
+[launch]
+args = ["--name", "{name}", "--plugin-dir", "{integration_dir}"]
+model_args = ["--model", "{model}"]
+sandbox_args = ["--settings", "{sandbox_file}"]   # a start in a dim or dark lane (profile.md section 5)
+prompt = "type"                      # typed only after the composer check for the tested version (T2)
+cwd = "worker_cwd"
+ready_timeout_ms = 20000
+
+[contract]
+route = "flag"
+flag_args = ["--append-system-prompt-file", "{contract_file}"]
+
+[permissions]
+ask = ["--permission-mode", "manual", "--allowedTools", "Bash(herd:*)"]   # the allow rule lets the agent run `herd` without asking
+reviewed = ["--permission-mode", "auto"]
+unattended = ["--permission-mode", "bypassPermissions"]
+
+[session]
+id = "preassign"
+id_env = "CLAUDE_CODE_SESSION_ID"
+preassign_args = ["--session-id", "{harness_session}"]
+id_format = "uuid"
+resume_args = ["--resume", "{harness_session}"]
+exit = { prompt = "/exit" }
+
+[wake]
+peer_tool = "SendMessage"
+wait_loop = "claude"
+composer_read = "visible_ansi"
+composer_empty = ""                  # not used: herd-composer holds the patterns (section 5, T2)
+composer_busy = ""
+deliver = "hook"                     # herd's Stop hooks carry nudges, wakes and replies; typed when no hook takes one
+
+[hooks]
+dialect = "claude_json"
+
+[hooks.fields]
+session = "session_id"
+transcript = "transcript_path"
+source = "source"
+perm = "permission_mode"
+
+[hooks.perm_map]                     # acceptEdits, plan, dontAsk: NULL and a notice
+default = "ask"
+auto = "reviewed"
+bypassPermissions = "unattended"
+
+[[hooks.on]]
+native = "SessionStart"
+event = "session_start"
+
+[[hooks.on]]
+native = "PermissionRequest"
+event = "blocked"
+blocked_kind = "permission"
+
+[[hooks.on]]
+native = "StopFailure"
+match = "rate_limit|billing_error"   # the errors that are a usage limit
+event = "turn_failed"
+
+[install]
+skills = "~/.claude/skills"

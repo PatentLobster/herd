@@ -1,0 +1,29 @@
+[package]
+name = "herd-exec"
+version = "0.1.0"
+description = "herd's one executor: act check, decide_for, intent, session.start, session.close, the typing gate"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+name = "herd_exec"
+path = "src/lib.rs"
+
+[dependencies]
+herd-composer = { path = "../herd-composer" }
+herd-forge = { path = "../herd-forge" }
+herd-profile = { path = "../herd-profile" }
+herd-protocol = { path = "../herd-protocol" }
+herd-store = { path = "../herd-store" }
+herdr-client = { path = "../herdr-client" }
+libc = "0.2"
+serde_json = "1"
+tokio = { version = "1", features = ["rt", "sync", "time", "macros"] }
+
+[dev-dependencies]
+herd-composer = { path = "../herd-composer", features = ["samples"] }
+herd-testkit = { path = "../herd-testkit" }
+herdr-client = { path = "../herdr-client", features = ["fake-server"] }
+tempfile = "3"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }

@@ -1,0 +1,19 @@
+{
+ "label": "cmd.submit.bad_kind",
+ "method": "cmd.submit",
+ "params": {
+  "id": "c_01M8KH1QW8N39QTHQYZWA5AS0S",
+  "kind": "nothing.here",
+  "params": {}
+ },
+ "response": {
+  "id": "r244",
+  "error": {
+   "code": "bad_request",
+   "message": "invalid command kind: \"nothing.here\"",
+   "detail": {
+    "param": "kind"
+   }
+  }
+ }
+}

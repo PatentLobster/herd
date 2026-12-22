@@ -1,0 +1,154 @@
+# The example profile (profile.md section 2). Copy this directory to $HERD_HOME/profile/ and
+# edit it. Every key shown is the default unless the comment says "required" or "not a default".
+schema = 0
+name = "example"                         # required: stamped in hello and on events
+
+[paths]
+repos_root = "/home/user/repos"          # required: where repositories are cloned
+worktrees_root = "/home/user/worktrees"  # required: the only place worktrees are created or removed
+worker_cwd = "/home/user/repos"          # where a worker starts when it creates its own worktree; start each harness
+                                         # here once by hand: Claude asks for trust in an untrusted repository
+write_roots = ["/home/user/notes/plans"] # where generated files may be written besides state/generated/
+artifacts_config = ""                    # exported as ARTIFACTS_CONFIG to herdd's artifacts and every pane;
+                                         # "" = herd serves no pages, and agents' `artifacts` uses its default
+
+[[plans]]                                # zero or more plan sources, read by herdd (data.md section 10a)
+kind = "markdown_dir"
+path = "/home/user/notes/plans"          # one folder per plan inside
+hub = "{plan}.md"                        # hub note inside each plan folder
+status_file = "_status.md"               # generated per plan inside its folder ({plan}: the folder's name), under a
+                                         # write root; "" = state/generated/plans/<plan id>.md
+skip = ["*conflict*"]                    # not a default (default []): note files never read (sync conflict copies); case is ignored
+
+[forge]
+kind = "github"                          # "github" | "none"
+host = "github.com"
+account = "example-user"                 # not a default (default ""): the gh account to use, always passed explicitly
+default_owner = "example-org"            # not a default (default ""): owner for a bare repository name
+owners = ["example-org"]                 # not a default (default []): only these owners are read at all
+poll_active_s = 60
+poll_quiet_s = 600
+
+[tickets]
+kind = "pattern"                         # "pattern" | "none"; not a default (default "none")
+pattern = "ACME-[0-9]+"                  # not a default (default ""): required with kind = "pattern"
+
+[git]
+user = "example-user"                    # not a default (default ""): {user} in branch_template
+branch_template = "{user}/{ticket_lower}-{slug}"
+update = "rebase"                        # "rebase" | "merge"
+create = "worker"                        # who creates branch and worktree: "worker" | "herd". A harness whose
+                                         # manifest starts in the worktree always gets it from herd
+land = "owner"                           # who lands a commit_on_default item: "owner" | "worker"
+
+[review]
+never_mention = ["@example-review-bot"]  # handles no agent and no herd write may mention
+thread_authors = "collaborators"         # whose threads count: author association OWNER, MEMBER or
+                                         # COLLABORATOR; or "anyone"
+allow_bots = []                          # bot accounts whose threads count as well
+comments_quiet_min = 5
+public_auto = false                      # true lifts the cap that keeps comment nudges at "click" on public repositories
+
+[roles.planner]
+default = "claude"                       # the harness used when a request names none
+allow = { claude = "ask" }               # harness -> highest permission mode: "ask" | "reviewed" | "unattended"
+models = {}                              # harness -> model when the request and item name none. Codex 0.154 and
+                                         # Pi need one (Codex's default fails; Pi's default was refused on
+                                         # the tested account); for example { pi = "openai/gpt-5.6-luna" }
+[roles.worker]
+default = "claude"
+allow = { claude = "reviewed" }
+[roles.reviewer]
+default = "claude"
+allow = { claude = "ask", codex = "unattended" }   # not a default: Codex offers unattended only
+# by_worker = { claude = "codex" }       # a Claude worker's reviewer runs Codex (give it a model
+                                         # in models too)
+[roles.desk]
+default = "claude"
+allow = { claude = "ask" }
+workspace = "Desk"
+[roles.routine]
+default = "claude"
+allow = { claude = "reviewed" }
+workspace = "Routines"
+max_minutes = 30                         # after this herd suggests closing the routine's session
+
+[layout]
+min_cols = 90
+min_rows = 20
+max_panes_per_tab = 0                    # 0 = no cap
+
+[watch]
+herdr_session = "default"                # required, no default: the herdr session this instance watches
+herdr_socket = ""                        # absolute path of that session's herdr socket (R1). "" = no herdr
+                                         # connection (a notice says so); `herd daemon --herdr-socket` overrides
+                                         # it. Never derived from herdr_session or the environment.
+herdr_poll_ms = 1000                     # measured: agent.list with 50 agents costs under 0.5 % of a core at 1000,
+                                         # 0.5 to 1.7 % at 250 (the floor)
+idle_stuck_min = 20
+stale_days = 3
+facts_max_age_s = 120
+suggestion_ttl_h = 8                     # hours a command a rule filed waits for you; others expire after 10 min
+wake_grace_s = 20                        # placeholder: news older than this, in a resting session, makes a session.wake
+unread_min = 15                          # unread news older than this shows under needs_you
+spool_max_age_d = 7
+
+[web]
+port = 4848                              # the board on 127.0.0.1 and agents' pages on localhost, one port
+session_days = 7                         # a web session ends after this or at `herd web signout`; a restart keeps it
+
+[digest]
+file = ""                                # "" = state/generated/digest.md; otherwise under a write root
+at = "08:00"                             # "" = no digest
+
+[sandbox]                                # a session herd starts in a dim or dark lane (profile.md section 5)
+gh_token = { argv = ["/usr/bin/security", "find-generic-password", "-s", "herd-gh-token", "-w"] }
+                                         # not a default (default: none, and such a start fails): where the
+                                         # session's GH_TOKEN comes from, never the token itself. A program
+                                         # whose output is the token (here the login keychain), or
+                                         # { env = "NAME" }, a variable of herdd's environment
+
+[notices]                                # each notice given to a program of yours, such as one that puts it in
+                                         # your assistant's inbox (profile.md section 2)
+argv = []                                # [] = none: no notice leaves herd. An absolute path outside your
+                                         # repositories, such as ["/home/user/bin/to-inbox"]; it gets the
+                                         # notice as JSON on standard input. A new program waits for your
+                                         # approve; [] applies at once. To get them on your
+                                         # phone, examples/notices/ntfy.sh forwards each to ntfy
+timeout_s = 10                           # seconds before it is killed (1 to 60)
+
+# The cost ledger (profile.md section 2, "[transcripts] and [prices]"): herd counts what its
+# sessions spend from their own transcripts, priced with your table. It asks no pricing service
+# and ships no prices. Both tables wait for your approve.
+#
+# [transcripts]                          # the folders each harness writes its sessions to;
+# claude = "/home/user/.claude/projects" # "" (the default) = herd reads none of that harness.
+# codex = "/home/user/.codex/sessions"   # Cursor writes none herd can read. With no folder
+# pi = "/home/user/.pi/agent/sessions"   # set the ledger is off
+#
+# [prices]                               # US dollars per million tokens, per model name exactly
+# "claude-opus-5-5" = { input = 5.0, output = 25.0, cache_read = 0.5, cache_write = 6.25 }
+#                                        # as the transcripts write it. A model with no line is
+#                                        # counted in tokens and shown unpriced, never as free
+
+[linear]                                 # issues delegated to herd's agent user in Linear (profile.md section 2)
+team = ""                                # the team's key, such as "EX"; "" = herd reads nothing from Linear
+agent = ""                               # the name of herd's agent user (the app) in Linear; required with a team
+token = { argv = ["/usr/bin/security", "find-generic-password", "-s", "herd-linear-token", "-w"] }
+                                         # not a default (default: none): where the app's token comes from,
+                                         # never the token itself, as for gh_token above
+owner = ""                               # your Linear user id or display name: a stop from it is yours; "" = none is
+plan = "linear"                          # the plan Linear's issues become items of
+kind = "pr"                              # what each item is: pr, direct, research or task
+repo = ""                                # "owner/name" every item works in; "" = none (`herd item set` gives one)
+poll_s = 60                              # seconds between two reads of Linear (10 to 3600); applies at once
+
+[intake]                                 # GitHub issues handed to herd with a label (profile.md section 2)
+label = ""                               # the label that hands an issue to herd, such as "herd"; "" = herd reads
+                                         # no issue. Needs [forge] with an account and owners
+plan = "issues"                          # the plan the issues become items of; not the plan of [linear]
+kind = "pr"                              # what each item is: pr, direct, research or task
+poll_s = 120                             # seconds between two reads of GitHub (30 to 3600); applies at once
+labellers = []                           # GitHub logins besides [forge] account whose label hands an issue
+                                         # to herd. Adding one waits for your approve; taking one out
+                                         # holds at once

@@ -1,0 +1,30 @@
+{
+ "label": "hello",
+ "method": "hello",
+ "params": {
+  "client": "herd-web"
+ },
+ "response": {
+  "id": "r1",
+  "result": {
+   "protocol": "herd",
+   "api": 0,
+   "rev": 3,
+   "daemon": "0.1.0",
+   "profile": "example",
+   "machine": "0000feed",
+   "epoch": "2d9fdcce",
+   "head": "2d9fdcce:4",
+   "paused": false,
+   "capabilities": [
+    "events.follow",
+    "http",
+    "sse",
+    "harness.claude",
+    "harness.codex",
+    "harness.cursor",
+    "harness.pi"
+   ]
+  }
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "label": "thumb.missing",
+ "method": "GET thumb",
+ "params": {
+  "path": "notes/scratch"
+ },
+ "response": {
+  "status": 404,
+  "headers": {
+   "content-type": "text/plain; charset=utf-8",
+   "content-security-policy": "default-src 'self'; script-src 'self'; frame-src http://localhost:<port>; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+   "x-content-type-options": "nosniff",
+   "cross-origin-resource-policy": "same-origin"
+  }
+ }
+}

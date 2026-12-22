@@ -1,0 +1,5 @@
+# The Rust herd is built and checked with. rustup reads this file; a rustc installed without
+# rustup (Homebrew's, say) ignores it, and scripts/check.sh warns when its version differs.
+[toolchain]
+channel = "1.91.1"
+components = ["rustfmt", "clippy"]

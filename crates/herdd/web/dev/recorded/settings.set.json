@@ -1,0 +1,44 @@
+{
+ "label": "settings.set",
+ "method": "settings.set",
+ "params": {
+  "hidden": [
+   "acme/example"
+  ]
+ },
+ "response": {
+  "id": "r231",
+  "result": {
+   "repos": [
+    {
+     "repo": "acme/example",
+     "items": 0,
+     "open": 0,
+     "shown": false
+    },
+    {
+     "repo": "example-org/app",
+     "items": 0,
+     "open": 0,
+     "shown": true
+    }
+   ],
+   "hidden": [
+    "acme/example"
+   ],
+   "floor": {
+    "group": null,
+    "sort": null,
+    "layout": null,
+    "order": [],
+    "pins": [],
+    "views": []
+   },
+   "seen": {
+    "whats_new": null,
+    "setup_hidden": false
+   },
+   "file": "state/board-settings.json"
+  }
+ }
+}

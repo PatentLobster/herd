@@ -1,0 +1,13 @@
+{
+ "label": "api.session",
+ "method": "POST /api/session",
+ "params": {
+  "code": "<code>"
+ },
+ "response": {
+  "write_token": "<write token>",
+  "expires_at": "2026-12-06T11:28:35.766Z",
+  "profile": "example",
+  "machine": "0000feed"
+ }
+}

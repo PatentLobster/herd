@@ -1,0 +1,15 @@
+[package]
+name = "herd-protocol"
+version = "0.1.0"
+description = "herd's wire protocol: envelope, methods, params and results, command kinds, value sets, ids, times, framing, HERD_HOME layout, spool format"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+name = "herd_protocol"
+path = "src/lib.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

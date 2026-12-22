@@ -1,0 +1,1 @@
+Item {item} has no report yet. Write it, then file it with: herd report {item} < report.md

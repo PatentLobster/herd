@@ -1,0 +1,21 @@
+{
+ "label": "events.read.gap",
+ "method": "events.read",
+ "params": {
+  "since": "ffffffff:5",
+  "limit": 10
+ },
+ "response": {
+  "id": "r232",
+  "error": {
+   "code": "gap",
+   "message": "cursor is from another epoch",
+   "detail": {
+    "reason": "epoch_changed",
+    "oldest": "2d9fdcce:1",
+    "head": "2d9fdcce:61"
+   },
+   "next": "herd board --json"
+  }
+ }
+}
