@@ -5,7 +5,7 @@
 
 import type { Board, BoardRow, BoardSupervisor, CmdActor, CmdFull, HerdEventFull, Hold, Pr, Session } from "./types";
 import { hhmm, kindWords } from "./away";
-import { ageText } from "./words";
+import { adoptAs, ageText } from "./words";
 
 // ------------------------------------------------------------------ time and words
 
@@ -139,7 +139,7 @@ export function why(c: { reason: string | null; kind?: string; params?: Record<s
 /** Kinds the board can file today; the rest of the act kinds are not built yet. */
 export const RUNNABLE = ["session.start", "dispatch.next", "session.close", "policy.pause", "policy.resume", "session.wake", "session.restart", "nudge.continue", "nudge.report", "nudge.ci", "nudge.conflict", "nudge.comments", "pr_session.start", "pr.merge", "review.start", "pane.focus", "pane.reply", "message.post", "close.done", "worktree.remove"];
 /** Kinds that need herdr to act: they type into, open or close a pane. */
-const PANE_KIND = /^(session\.(start|close)|close\.done|dispatch\.next|pane\.|nudge\.|pr_session\.start|review\.start|message\.post)/;
+const PANE_KIND = /^(session\.(start|close|adopt)|close\.done|dispatch\.next|pane\.|nudge\.|pr_session\.start|review\.start|message\.post)/;
 export const needsHerdr = (kind: string) => PANE_KIND.test(kind);
 const PR_TASK: Record<string, string> = { ci: "fix CI", conflict: "rebase and fix the conflict", comments: "address the review comments", review: "review it" };
 const FORGE_NUDGE: Record<string, string> = { "nudge.ci": "Ask {n} to fix CI", "nudge.conflict": "Ask {n} to rebase and fix the conflict", "nudge.comments": "Ask {n} to address the review comments" };
@@ -206,6 +206,7 @@ export function describe(c: Pick<CmdFull, "kind" | "params">, nameOf: NameOf): s
       return n ? "Lift " + plural(n, "hold") + " of " + str(p.item) : "Clear the forced Lit of " + str(p.item);
     }
     case "pane.reply": return "Reply to " + nm;
+    case "session.adopt": return "Adopt " + (nm || "the agent in pane " + str(p.pane)) + " " + adoptAs(str(p.role), str(p.plan), str(p.item));
     case "pane.focus": return "Open the pane of " + (nm || str(p.pane));
     case "message.post": return "Message for " + nameOf(str(p.to));
     case "ack": { const n = Array.isArray(p.files) ? p.files.length : 1; return "Approve " + plural(n, "changed profile file"); }
@@ -279,6 +280,10 @@ export function yesText(c: CmdFull, s: Session | null): string {
     case "session.wake": return "herd types one fixed line into its pane once it rests, telling it to read its news with herd events.";
     case "session.restart": return (s && s.state === "lost" ? "herd starts it again in a new pane, with its conversation resumed." : herdHolds(s) ? "herd closes the pane herdr restored without typing into it, then starts it again in a new pane, in its sandbox, with its conversation resumed." : "herd closes its pane once it rests, then starts it again in a new pane with its conversation resumed.") + suggestNote;
     case "policy.resume": return "Commands run again at their levels. Resuming approves nothing that waits.";
+    case "session.adopt": {
+      const agent = s ? (s.name || "the agent") + " (" + [harnessName(s.harness), s.pane ? "pane " + s.pane : ""].filter(Boolean).join(", ") + ")" : "the agent";
+      return "herd makes " + agent + " its " + (p.role === "planner" ? "planner of " + str(p.plan) : p.role === "worker" ? "worker of " + str(p.item) : "desk") + " where it runs, with no restart, and types one line into it once the pane rests: Run `herd contract` and follow it. From then on herd types into it and may close it, as it does any session it started.";
+    }
     case "supervisor.mode": return p.mode === "off" ? "herd stops waking its supervisor." : p.mode === "on_shift" ? "herd's supervisor also acts: it may start a ready item, stop or restart a session, nudge a worker or hold an item Lit, each within your levels, and never merges, approves or loosens anything. What runs without you is listed on Home, with an undo where there is one. Over its budget it goes back on call." : "herd wakes its supervisor when a session asks you something, a breaker trips, ready work sits idle or a pull request waits long. Each wake costs a little, up to the daily budget in rules.toml. It only posts cards: it runs nothing.";
     case "grant.create": {
       if (!p.lane) return "herd runs it now.";
@@ -610,6 +615,7 @@ export function sentence(e: HerdEventFull, nameOf: NameOf): string {
     case "session.nested": return sn + " started an agent inside its pane.";
     case "session.changed": return sn + " changed" + (p.set && typeof p.set === "object" ? ": " + Object.keys(p.set).join(", ") : "") + ".";
     case "session.finished": return sn + " finished.";
+    case "session.adopted": return (str(p.name) || sn) + " adopted " + adoptAs(str(p.role), str(p.plan), str(p.item)) + ".";
     case "session.taken_over": return takenOver(sn, p);
     case "session.handed_back": return handedBack(sn, p);
     case "session.ended": return sn + " ended" + (p.why ? " (" + str(p.why) + ")" : "") + ".";
@@ -696,6 +702,7 @@ function linkOf(e: HerdEventFull, cmdReason: string | null = null): Link {
   if (e.kind.startsWith("signal.")) return { text: e.kind.slice(7).replace(/[._]/g, " "), tone: "" };
   if (e.kind === "policy.loosened" && p.what === "ack") { const d = (p.detail || {}) as Record<string, unknown>; return { text: str(d.file) + (d.edited ? " (your edit)" : "") + " installed", tone: "ok" }; }
   if (e.kind === "session.started") return { text: "session started", tone: "ok" };
+  if (e.kind === "session.adopted") return { text: "adopted", tone: "ok" };
   if (e.kind === "message.posted") return { text: "message stored", tone: "ok" };
   if (e.kind === "notice.raised") return { text: "notice", tone: "" };
   return { text: e.kind, tone: "" };

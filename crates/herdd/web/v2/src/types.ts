@@ -79,6 +79,9 @@ export interface Session {
   delivery?: "hook" | "keys";
   /** The judge's latest answer about it; left out while the judge never answered. */
   judged?: Judged;
+  /** For a live agent herd did not start: the roles session.adopt may give it, those among
+   * planner, worker and desk its harness's manifest lists. */
+  adopt_roles?: string[];
 }
 
 /** The judge's latest answer about a session (profile.md section 6, "The judge"): its verdict
@@ -318,6 +321,8 @@ export interface KindParams {
   "session.take_over": { session: string; reason?: string };
   "session.hand_back": { session: string; note?: string };
   "session.guard": { session: string; mode: "free" | "guarded" };
+  /** Gives an agent herd did not start a role, in place: exactly one of session or pane. */
+  "session.adopt": { session?: string; pane?: string; role: "planner" | "worker" | "desk"; plan?: string; item?: string };
   "supervisor.mode": { mode: "off" | "on_call" | "on_shift"; until?: string };
 }
 export type Kind = keyof KindParams;

@@ -3,7 +3,7 @@
 // Pure: built from the answers of layout.get, sessions.list, board.get and prs.list.
 
 import { treeOf, rects, type Node, type PaneRect } from "./layout";
-import type { Board, BoardRow, Guard, HandBackParked, Judged, Layout, LayoutTab, Pr, PrsList, Session } from "./types";
+import type { Board, BoardPlan, BoardRow, Guard, HandBackParked, Item, Judged, Layout, LayoutTab, Pr, PrsList, Session } from "./types";
 
 /** The states: failing, waiting on you, working, resting, safe to close, quiet. */
 export type St = "bad" | "you" | "work" | "rest" | "close" | "quiet";
@@ -296,6 +296,60 @@ export function herdrBlock(herdr: string): string | null {
 /** Why the pane cannot move now, or null. */
 export function moveBlock(t: Tile, herdr: string): string | null {
   return herdrBlock(herdr) || (!t.pane || !t.tab ? "It has no pane on herdr's layout." : null);
+}
+
+// --- adopt ---
+
+/** The roles session.adopt gives. */
+export type AdoptRole = "planner" | "worker" | "desk";
+export const ADOPT_ROLE_WORDS: Record<AdoptRole, string> = { planner: "Planner", worker: "Worker", desk: "The desk" };
+
+/** Whether the tile is an agent herd did not start with a row herd keeps, the one kind of
+ * agent session.adopt takes. */
+export const adoptable = (t: Tile): boolean => !!t.session && t.session.role == null && !t.session.restored;
+
+/** Why Adopt… is off for an agent herd did not start, or null. */
+export function adoptBlock(t: Tile, herdr: string): string | null {
+  const s = t.session;
+  if (!s || !adoptable(t)) return "herd adopts only an agent it did not start.";
+  if (s.state !== "live") return "Only a live agent can be adopted.";
+  const h = herdrBlock(herdr);
+  if (h) return h;
+  if (s.unavailable && s.unavailable["session.adopt"] === "no_name") return "herdr lists this agent without a name, and herd types only into agents herdr names.";
+  if (!s.adopt_roles || !s.adopt_roles.length) return `Its harness, ${s.harness}, lists no role herd can give it.`;
+  return null;
+}
+
+/** The plans a planner may be adopted into: each whose planner is not starting or live.
+ * Ad hoc has no planner. */
+export function adoptPlans(plans: BoardPlan[], sessions: Session[]): BoardPlan[] {
+  const live = new Set(sessions.filter(s => s.state === "starting" || s.state === "live").map(s => s.id));
+  return plans.filter(p => p.id !== "adhoc" && (!p.planner || !live.has(p.planner)));
+}
+
+/** The items a worker may be adopted into: not done or closed, with no live worker, and not
+ * in a dim or dark lane (whose worker starts in its sandbox, so herd starts a new one). */
+export function adoptItems(items: Item[]): Item[] {
+  return items.filter(i => i.state !== "done" && i.state !== "closed" && !i.session && !(i.lane && (i.lane.light === "dim" || i.lane.light === "dark")));
+}
+
+/** The desk herd started, while it is starting or live. */
+export function liveDesk(sessions: Session[]): Session | null {
+  return sessions.find(s => s.role === "desk" && (s.state === "starting" || s.state === "live") && !s.restored) || null;
+}
+
+/** Why one role of the Adopt… menu is off, or null. `items` is null while they are read. */
+export function adoptRoleBlock(s: Session, role: AdoptRole, plans: BoardPlan[], sessions: Session[], items: Item[] | null): string | null {
+  if (!(s.adopt_roles || []).includes(role)) return `A ${s.harness} agent cannot be herd's ${role}: its harness lists no such role.`;
+  if (role === "planner" && !adoptPlans(plans, sessions).length) return "Every plan has a live planner.";
+  if (role === "worker" && items && !adoptItems(items).length) return "No item waits for a worker: each is done, closed, has a live worker or is in a dim or dark lane.";
+  if (role === "desk") { const d = liveDesk(sessions); if (d) return `The desk is live already: ${d.name || d.id}.`; }
+  return null;
+}
+
+/** "as planner of docs-refresh", "as worker of docs-refresh/4" or "as the desk". */
+export function adoptAs(role: string, plan: string | null | undefined, item: string | null | undefined): string {
+  return role === "planner" ? `as planner of ${plan || "its plan"}` : role === "worker" ? `as worker of ${item || "its item"}` : role === "desk" ? "as the desk" : `as ${role}`;
 }
 
 /** What the panel says instead of the last words, or null when herd may read the pane. */

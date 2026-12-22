@@ -287,7 +287,8 @@ in five-minute steps: marks above the line for your replies and messages, bars b
 agent's turns, and diamonds for herd's nudges.
 
 Agents herd didn't start get tiles marked "not herd's". herd may bring them forward and move them,
-but never reads, types into or closes them. Plain shells show only on the Map. If another herd
+but never reads, types into or closes them, unless you [adopt one](#adopt-an-agent). Plain shells
+show only on the Map. If another herd
 acts on this herdr, or your profile watches no herdr, the Floor says so.
 
 ### Filter, group and save a view
@@ -347,6 +348,7 @@ A few lines show when they apply:
 | --- | --- |
 | **Send reply** | Gives your text to the agent once the pane rests, typed or through its hooks. <kbd>⌘</kbd> <kbd>Enter</kbd> sends too. |
 | **Open pane** | Brings the pane to the front in herdr. |
+| **Adopt…** | Only for an agent herd didn't start: makes it herd's planner, worker or desk where it runs ([below](#adopt-an-agent)). |
 | **Take over** | Holds the session for you ([below](#take-over-a-session-and-hand-it-back)). |
 | **Ask first** | Guards the session: everything herd would do to it waits for your click. Press it again to let herd act at its levels. |
 | **Nudge ▾** | **Continue**, **Ask for the report**, and with a PR **Fix CI**, **Fix the conflict**, **Answer review comments**. |
@@ -434,6 +436,32 @@ ends herd's hold instead and leaves the agent running as herdr restored it.
 From a terminal, `herd take-over`, `herd hand-back` and `herd guard` do the same
 ([cli.md](../reference/cli.md)); a hand back from a terminal waits for your approval on the board.
 In herdr, herd's plugin takes over the focused pane's session ([herd in herdr](#herd-in-herdr)).
+
+### Adopt an agent
+
+An agent you started yourself, outside herd, can become herd's planner, worker or desk where it
+runs. Nothing restarts. Select its tile, press **Adopt…** in the panel and pick a role:
+
+| Role | Then pick |
+| --- | --- |
+| **Planner** | A plan with no live planner. |
+| **Worker** | An item that isn't done or closed and has no live worker. An item in a dim or dark lane isn't offered: its worker starts in the lane's sandbox, so start a new one with `herd spawn`. |
+| **The desk** | Nothing more. It's offered while no desk herd started is live. |
+
+The menu offers only the roles the agent's harness lists. A Claude agent can take any of the
+three. Codex, Cursor and Pi agents can only be workers.
+
+Adopting needs herdr to list the agent with a name, because herd types only into agents herdr
+names. For an agent herdr lists without a name, **Adopt…** is greyed out and says so.
+
+Once adopted, the agent keeps its name and its tile is herd's. herd acts on it as on any session
+it started: it can type into it, nudge it and close it. A todo item moves to running. Once the pane rests,
+herd types one line into it: "Run `herd contract` and follow it."
+
+A shell can ask for an adoption too, and so can a planner you started yourself when it registers
+its plan. The request waits on Home as an approval that names the agent, its pane and the role.
+Approving it takes a second step, **Yes, approve**, and herd checks everything again first. The
+request expires after 10 minutes, and once you approve it, a notice says the agent was adopted.
 
 ## Plans
 
