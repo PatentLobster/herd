@@ -519,6 +519,14 @@ impl Client {
         Ok(result.agent)
     }
 
+    /// `agent.rename`: gives an agent a new name, or with `name: None` takes
+    /// its name away. herdr refuses a name another agent holds
+    /// (`agent_name_taken`).
+    pub async fn agent_rename(&self, params: &AgentRenameParams) -> Result<AgentInfo> {
+        let result: AgentInfoResult = self.call(Method::AgentRename, params).await?;
+        Ok(result.agent)
+    }
+
     /// `pane.report_agent_session`: records the agent's native session
     /// reference for a pane.
     pub async fn pane_report_agent_session(

@@ -178,6 +178,7 @@ method_table! {
     AgentGet => "agent.get", AgentTarget, AgentInfoResult, false;
     AgentStart => "agent.start", AgentStartParams, AgentStarted, true;
     AgentPrompt => "agent.prompt", AgentPromptParams, AgentPrompted, true;
+    AgentRename => "agent.rename", AgentRenameParams, AgentInfoResult, true;
     PaneList => "pane.list", PaneListParams, PaneListResult, false;
     PaneGet => "pane.get", PaneTarget, PaneInfoResult, false;
     PaneRead => "pane.read", PaneReadParams, PaneReadOutcome, false;

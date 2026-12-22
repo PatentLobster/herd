@@ -1462,6 +1462,40 @@ impl Model {
                     .ok_or_else(|| agent_not_found(&p.target))?;
                 ok(AgentInfoResult { agent })
             }
+            Method::AgentRename => {
+                let p: AgentRenameParams = params(raw)?;
+                let pane_id = self.resolve_agent(&p.target)?;
+                // Not checked against herdr: an empty name is refused as at
+                // `agent.start`, a name another agent holds as there too.
+                if let Some(name) = &p.name {
+                    if name.trim().is_empty() {
+                        return fail("invalid_agent_name", "agent name must not be empty");
+                    }
+                    if self.panes.iter().any(|(id, pane)| {
+                        id != &pane_id
+                            && pane
+                                .agent
+                                .as_ref()
+                                .is_some_and(|agent| agent.name.as_deref() == Some(name))
+                    }) {
+                        return fail(
+                            "agent_name_taken",
+                            format!("agent name {name} is already in use"),
+                        );
+                    }
+                }
+                if let Some(agent) = self
+                    .panes
+                    .get_mut(&pane_id)
+                    .and_then(|pane| pane.agent.as_mut())
+                {
+                    agent.name = p.name;
+                }
+                let agent = self
+                    .agent_info(&pane_id)
+                    .ok_or_else(|| agent_not_found(&p.target))?;
+                ok(AgentInfoResult { agent })
+            }
             Method::WorkspaceCreate => self.workspace_create(params(raw)?, emit),
             Method::AgentStart => self
                 .start_agent(params(raw)?, emit)

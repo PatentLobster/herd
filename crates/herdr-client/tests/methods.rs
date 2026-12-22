@@ -142,6 +142,48 @@ async fn agent_get_resolves_name_pane_and_terminal() {
 }
 
 #[tokio::test]
+async fn agent_rename_names_an_agent_by_its_pane_and_takes_the_name_away() {
+    let (fake, client) = start().await;
+    fake.with_model(|model| {
+        model.add_agent("w1:p1", Some("worker-1"), "claude", AgentStatus::Idle);
+    });
+    let (_, unnamed, _) = scratch(&client).await;
+    fake.with_model(|model| model.add_agent(&unnamed, None, "claude", AgentStatus::Idle));
+    let rename = |name: Option<&str>| AgentRenameParams {
+        target: unnamed.clone(),
+        name: name.map(str::to_owned),
+    };
+
+    // A name another agent holds is refused, and nothing changes.
+    let error = client
+        .agent_rename(&rename(Some("worker-1")))
+        .await
+        .unwrap_err();
+    assert_eq!(error.code(), Some(&ErrorCode::AgentNameTaken));
+    assert_eq!(client.agent_get(&unnamed).await.unwrap().name, None);
+
+    let agent = client.agent_rename(&rename(Some("desk"))).await.unwrap();
+    assert_eq!(last(&fake).method, "agent.rename");
+    assert_eq!(
+        last(&fake).params,
+        json!({ "target": unnamed, "name": "desk" })
+    );
+    assert_eq!(
+        (agent.pane_id.as_str(), agent.name.as_deref()),
+        (unnamed.as_str(), Some("desk"))
+    );
+    assert_eq!(client.agent_get("desk").await.unwrap().pane_id, unnamed);
+    // Its own name again is no conflict.
+    client.agent_rename(&rename(Some("desk"))).await.unwrap();
+
+    // No name takes it away.
+    let agent = client.agent_rename(&rename(None)).await.unwrap();
+    assert_eq!(last(&fake).params, json!({ "target": unnamed }));
+    assert_eq!(agent.name, None);
+    assert!(client.agent_get("desk").await.unwrap_err().is_not_found());
+}
+
+#[tokio::test]
 async fn workspace_tab_and_pane_listing() {
     let (fake, client) = start().await;
     let second_ws = fake.with_model(|model| model.add_workspace("other"));
