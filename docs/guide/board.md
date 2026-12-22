@@ -451,8 +451,9 @@ runs. Nothing restarts. Select its tile, press **Adopt…** in the panel and pic
 The menu offers only the roles the agent's harness lists. A Claude agent can take any of the
 three. Codex, Cursor and Pi agents can only be workers.
 
-Adopting needs herdr to list the agent with a name, because herd types only into agents herdr
-names. For an agent herdr lists without a name, **Adopt…** is greyed out and says so.
+herd types only into agents herdr lists by name. An agent herdr lists without a name gets the
+name herd gives that role when it starts one, such as `docs-refresh-plan` or `desk`, before
+anything else happens. If herdr won't rename it, the adoption fails and nothing changes.
 
 Once adopted, the agent keeps its name and its tile is herd's. herd acts on it as on any session
 it started: it can type into it, nudge it and close it. A todo item moves to running. Once the pane rests,

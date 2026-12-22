@@ -1095,7 +1095,7 @@ Everything herd prints or types to an agent comes from `templates/`, filled with
 | `prompts/pr-<task>.md`, routine prompts | PR sessions and routines | `{repo}`, `{pr}`, `{branch}`, `{worktree}`, `{item}` |
 | `nudges/<name>.txt` | the `ci`, `conflict`, `comments`, `continue` and `report` nudges | `{item}`, `{pr}` |
 | `nudges/pointer.txt` | the wake line | none; one line of at most 120 characters |
-| `nudges/adopted.txt` | the line herd types into an agent it adopted ([wire.md](wire.md) section 8, `session.adopt`) | none |
+| `nudges/adopted.txt` | the line herd types into an agent it adopted ([wire.md](wire.md) section 8, `session.adopt`); without it herd types the same line built in | none |
 | `sandbox/<harness>.json` | the harness's sandbox settings in a dim or dark lane ("Sandbox" below) | `{cwd}`, `{herd_home}`, `{socket}`, `{spool_dir}`, `{git_common_dir}` |
 | `brief.md` | the desk brief beside the digest ("The desk brief" below) | `{day}`, `{digest}`, `{digest_file}` |
 
@@ -1432,7 +1432,7 @@ profiles/example/
   templates/brief.md
 ```
 
-Every template listed is required, except `peer_shortcut`, the `wait` files and the `pr-*` prompts, which herd needs only when a manifest or a PR session uses them, and the `sandbox/` files, which it needs only for that harness in a dim or dark lane. `brief.md` is optional: without it herd writes no desk brief. The placeholders are `example-org`, `example-user`, `ACME-123` and `/home/user`.
+Every template listed is required, except `peer_shortcut`, the `wait` files and the `pr-*` prompts, which herd needs only when a manifest or a PR session uses them, and the `sandbox/` files, which it needs only for that harness in a dim or dark lane. `brief.md` is optional: without it herd writes no desk brief. So is `nudges/adopted.txt`: without it herd types its built-in line, which is the example's. The placeholders are `example-org`, `example-user`, `ACME-123` and `/home/user`.
 
 ## 9. Compiled invariants
 

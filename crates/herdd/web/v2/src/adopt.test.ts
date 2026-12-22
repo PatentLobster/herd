@@ -26,14 +26,14 @@ const item = (id: string, state: string, o: Partial<Item> = {}): Item => ({
   head_sha: null, land_sha: null, verdict: null, depends_on: [], startable: false, note_path: null, session: null, updated_at: "", ...o,
 });
 
-test("Adopt… is for a live agent herd did not start that herdr names, with a role its harness lists", () => {
+test("Adopt… is for a live agent herd did not start, named or not, with a role its harness lists", () => {
   expect(adoptable(tile())).toBe(true);
   expect(adoptBlock(tile(), "connected")).toBeNull();
   expect(adoptable(tile({ role: "worker" }))).toBe(false);
   expect(adoptable(tile({ role: "desk", restored: true }))).toBe(false);
   expect(adoptBlock(tile({ state: "lost" }), "connected")).toBe("Only a live agent can be adopted.");
   expect(adoptBlock(tile(), "unreachable")).toBe("Waits for herdr to come back.");
-  expect(adoptBlock(tile({ name: null, unavailable: { "session.adopt": "no_name" } }), "connected")).toMatch(/without a name/);
+  expect(adoptBlock(tile({ name: null }), "connected")).toBeNull();
   expect(adoptBlock(tile({ harness: "aider", adopt_roles: [] }), "connected")).toBe("Its harness, aider, lists no role herd can give it.");
 });
 

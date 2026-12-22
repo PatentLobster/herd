@@ -3,14 +3,19 @@
 //! The owner on the web adopts at once; a `local` caller's adoption (the owner's shell, or the
 //! agent itself through `herd register`) waits for the owner's approval. A session, a rule,
 //! the supervisor and herdd are refused. The row keeps its pane and terminal and gets a role:
-//! no launch flags, no hooks, an unknown permission mode. herd renders the role's contract as
-//! a start would, and types the profile's `nudges/adopted.txt` line once the pane rests, as a
+//! no launch flags, no hooks, an unknown permission mode. An agent herdr lists without a name
+//! gets the name a start gives the role, through herdr's `agent.rename`, before anything is
+//! stored. herd renders the role's contract as a start would, and types the profile's
+//! `nudges/adopted.txt` line (or the same line built in) once the pane rests, as a
 //! `pane.reply` of the owner's. A later `session.restart` gives it herd's argv.
 
+use std::collections::BTreeSet;
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
+use herd_profile::harness;
 use herd_profile::template::{self, ContractCtx};
 use herd_protocol::kinds::SessionAdopt;
 use herd_protocol::types::CmdSubmitParams;
@@ -27,6 +32,12 @@ use crate::wire::{store_error, Caller};
 
 /// The line herd types into the pane once it adopted the agent.
 pub(crate) const LINE: &str = "nudges/adopted.txt";
+
+/// The line herd types when the profile has no `nudges/adopted.txt`: the example profile's.
+const BUILT_IN_LINE: &str = include_str!("../../../profiles/example/templates/nudges/adopted.txt");
+
+/// How long herd waits for its observer to list the name herdr gave the agent.
+const RENAME_WAIT: Duration = Duration::from_secs(5);
 
 /// Who may adopt: the owner on the web, or a `local` caller (whose adoption waits for the
 /// owner). An agent herd runs, a rule, the supervisor and herdd may not.
@@ -80,10 +91,15 @@ async fn by_pane(shared: &Shared, params: &mut Map<String, Value>) -> Result<(),
     Ok(())
 }
 
-/// An adoption checked against the store, herdr and the profile now: what the row gets.
+/// An adoption checked against the store, herdr and the profile now: what the row gets, and
+/// the name herdr has to give the agent first when it lists it without one.
+#[derive(Clone)]
 struct Checked {
     sid: String,
     adoption: Adoption,
+    pane: String,
+    terminal: String,
+    rename: Option<String>,
 }
 
 fn precondition(reason: &str, message: String) -> ErrorBody {
@@ -92,7 +108,8 @@ fn precondition(reason: &str, message: String) -> ErrorBody {
 
 /// Every check of `session.adopt` but the caller's, in wire.md's order: the row, the role
 /// its harness can fill, the plan, the item and its lane, or the desk, the agent herdr lists
-/// in the pane now, and the contract and the line herd will type.
+/// in the pane now, and the contract herd will write. An agent herdr lists without a name is
+/// given the name a start gives the role.
 async fn check(shared: &Shared, a: &SessionAdopt) -> Result<Checked, ErrorBody> {
     let sid = a.session.clone().unwrap_or_default();
     let profile = shared.profile();
@@ -171,8 +188,8 @@ async fn check(shared: &Shared, a: &SessionAdopt) -> Result<Checked, ErrorBody> 
     };
     let pane = row.pane_id.clone().unwrap_or_default();
     let terminal = row.terminal_id.clone().unwrap_or_default();
-    let agent = shared
-        .observer()
+    let observer = shared.observer();
+    let agent = observer
         .and_then(|o| o.pane_agent(&pane, &terminal))
         .ok_or_else(|| {
             precondition(
@@ -190,14 +207,14 @@ async fn check(shared: &Shared, a: &SessionAdopt) -> Result<Checked, ErrorBody> 
             ),
         ));
     }
-    let Some(name) = agent.name.clone() else {
-        return Err(precondition(
-            "no_name",
-            format!(
-                "herdr lists the agent in pane {pane} without a name, and herd finds the agents \
-                 it types into by name: name it in herdr, then adopt it"
-            ),
-        ));
+    // herd finds the agents it types into by their herdr name.
+    let (name, rename) = match agent.name.clone() {
+        Some(n) => (n, None),
+        None => {
+            let taken = observer.map(|o| o.agent_names()).unwrap_or_default();
+            let n = role_name(a, &taken);
+            (n.clone(), Some(n))
+        }
     };
     let (s3, h3, n3, r3) = (sid.clone(), row.harness.clone(), name.clone(), a.role);
     let (plan, item) = (a.plan.clone(), a.item.clone());
@@ -220,30 +237,88 @@ async fn check(shared: &Shared, a: &SessionAdopt) -> Result<Checked, ErrorBody> 
             format!("the {} contract does not render: {e}", a.role),
         )
     })?;
-    line(shared)?;
     adoption.name = Some(name);
     adoption.harness_session_id = agent.session_id;
     adoption.harness_session_path = agent.session_path;
-    Ok(Checked { sid, adoption })
+    Ok(Checked {
+        sid,
+        adoption,
+        pane,
+        terminal,
+        rename,
+    })
 }
 
-/// The profile's line for an adopted agent, without its newline.
-fn line(shared: &Shared) -> Result<String, ErrorBody> {
-    shared
-        .profile()
-        .templates
-        .get(LINE)
-        .map(|t| t.trim_end_matches('\n').to_string())
+/// The name a start gives the role (harness.md section 2, "Agent names"), past the names
+/// herdr's agents hold now.
+fn role_name(a: &SessionAdopt, taken: &BTreeSet<String>) -> String {
+    let (plan, key) = match a.item.as_deref().and_then(|i| i.split_once('/')) {
+        Some((plan, key)) => (Some(plan), Some(key)),
+        None => (a.plan.as_deref(), None),
+    };
+    harness::agent_name(a.role, plan, key, None, &|n| taken.contains(n))
+}
+
+/// Before the adoption is stored: herdr renames the agent it lists without a name to the name
+/// herd picked, and herd waits until its observer lists it so. The observer never compares
+/// the adopted row with a list from before the rename, which would end it `replaced`.
+async fn rename(shared: &Shared, c: &Checked) -> Result<(), ErrorBody> {
+    let Some(name) = &c.rename else {
+        return Ok(());
+    };
+    let failed = |why: &str| {
+        precondition(
+            "rename",
+            format!(
+                "herdr lists the agent in pane {} without a name, and did not rename it {name}: \
+                 {why}",
+                c.pane
+            ),
+        )
+    };
+    let Some(obs) = shared.observer() else {
+        return Err(failed("herdr is not connected"));
+    };
+    obs.rename_agent(&c.pane, Some(name))
+        .await
+        .map_err(|e| failed(&e))?;
+    obs.resync();
+    let deadline = Instant::now() + RENAME_WAIT;
+    loop {
+        let listed = obs.pane_agent(&c.pane, &c.terminal).and_then(|a| a.name);
+        if listed.as_deref() == Some(name.as_str()) {
+            return Ok(());
+        }
+        if Instant::now() >= deadline {
+            unname(shared, c).await;
+            return Err(failed("herdr does not list the agent by the new name"));
+        }
+        tokio::time::sleep(Duration::from_millis(25)).await;
+    }
+}
+
+/// After a rename whose adoption was not stored: the agent goes back to no name, as herdr
+/// listed it. herd does not wait for it.
+async fn unname(shared: &Shared, c: &Checked) {
+    if c.rename.is_some() {
+        if let Some(obs) = shared.observer() {
+            let _ = obs.rename_agent(&c.pane, None).await;
+        }
+    }
+}
+
+/// The profile's line for an adopted agent, without its newline, or the built-in one when the
+/// profile has none.
+fn line(shared: &Shared) -> String {
+    line_of(shared.profile().templates.get(LINE))
+}
+
+fn line_of(profile: Option<&str>) -> String {
+    profile
         .filter(|t| !t.trim().is_empty())
-        .ok_or_else(|| {
-            precondition(
-                "render",
-                format!(
-                    "the profile has no templates/{LINE}: add its one line (the example \
-                     profile has it) and approve the profile"
-                ),
-            )
-        })
+        .unwrap_or(BUILT_IN_LINE)
+        .trim_end_matches('\n')
+        .to_string()
 }
 
 /// The subject of an adoption: the session, and its plan and item.
@@ -321,20 +396,29 @@ pub(crate) async fn submit(
             .await
             .map_err(store_error);
     }
+    rename(shared, &checked).await?;
     let reply = shared.new_command_id();
     let r2 = reply.clone();
+    let c2 = checked.clone();
     // `fresh`: this submit stored the adoption. A repeat of its id gets the stored command.
-    let (cmd, fresh) = shared
+    let stored = shared
         .store
         .write(caller.origin(), move |tx| {
             let s = tx.submit_command(new)?;
             if !s.is_new() {
                 return Ok((s.command().clone(), false));
             }
-            Ok((apply(tx, &id, checked, &r2, "owner")?, true))
+            Ok((apply(tx, &id, c2, &r2, "owner")?, true))
         })
         .await
-        .map_err(store_error)?;
+        .map_err(store_error);
+    let (cmd, fresh) = match stored {
+        Ok(x) => x,
+        Err(e) => {
+            unname(shared, &checked).await;
+            return Err(e);
+        }
+    };
     Ok(match fresh {
         true => deliver(shared, cmd, reply).await,
         false => cmd,
@@ -350,17 +434,26 @@ pub(crate) async fn approve(shared: &Arc<Shared>, cmd: Command) -> Result<Value,
     };
     let a = SessionAdopt::from_map(params)?;
     let checked = check(shared, &a).await?;
+    rename(shared, &checked).await?;
     let (id, filer) = (cmd.id.clone(), cmd.actor_kind.clone());
     let reply = shared.new_command_id();
     let r2 = reply.clone();
+    let c2 = checked.clone();
     let after = shared
         .store
         .write(Origin::owner(), move |tx| {
             tx.approve_command(&id, Redecision::keep())?;
-            apply(tx, &id, checked, &r2, &filer)
+            apply(tx, &id, c2, &r2, &filer)
         })
         .await
-        .map_err(store_error)?;
+        .map_err(store_error);
+    let after = match after {
+        Ok(c) => c,
+        Err(e) => {
+            unname(shared, &checked).await;
+            return Err(e);
+        }
+    };
     Ok(result(&deliver(shared, after, reply).await, false))
 }
 
@@ -408,10 +501,7 @@ fn apply(
 async fn deliver(shared: &Arc<Shared>, cmd: Command, reply: String) -> Command {
     let sid = cmd.session_id.clone().unwrap_or_default();
     match contract(shared, &sid).await {
-        Ok(()) => match line(shared) {
-            Ok(text) => file_note(shared, &cmd.id, reply, &sid, text).await,
-            Err(e) => note_error(shared, &cmd.id, "reply_error", e.message).await,
-        },
+        Ok(()) => file_note(shared, &cmd.id, reply, &sid, line(shared)).await,
         Err(e) => note_error(shared, &cmd.id, "contract_error", e).await,
     }
     let id = cmd.id.clone();
@@ -555,6 +645,40 @@ pub(crate) async fn after_register(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn without_the_profiles_line_herd_types_the_built_in_one() {
+        let want = "Run `herd contract` and follow it.";
+        assert_eq!(line_of(None), want);
+        assert_eq!(line_of(Some("  \n")), want);
+        assert_eq!(
+            line_of(Some("Read your contract.\n")),
+            "Read your contract."
+        );
+    }
+
+    #[test]
+    fn an_unnamed_agent_gets_the_name_a_start_gives_its_role() {
+        let adopt = |role: Role, plan: Option<&str>, item: Option<&str>| SessionAdopt {
+            session: Some("s_x".into()),
+            pane: None,
+            role,
+            plan: plan.map(str::to_string),
+            item: item.map(str::to_string),
+        };
+        let none = BTreeSet::new();
+        assert_eq!(
+            role_name(&adopt(Role::Planner, Some("demo"), None), &none),
+            "demo-plan"
+        );
+        assert_eq!(
+            role_name(&adopt(Role::Worker, None, Some("demo/3b")), &none),
+            "demo-3b"
+        );
+        assert_eq!(role_name(&adopt(Role::Desk, None, None), &none), "desk");
+        let taken: BTreeSet<String> = ["desk".to_string(), "desk-2".to_string()].into();
+        assert_eq!(role_name(&adopt(Role::Desk, None, None), &taken), "desk-3");
+    }
 
     #[test]
     fn only_the_owner_and_a_local_caller_adopt() {

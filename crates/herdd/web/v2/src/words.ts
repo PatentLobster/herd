@@ -315,7 +315,6 @@ export function adoptBlock(t: Tile, herdr: string): string | null {
   if (s.state !== "live") return "Only a live agent can be adopted.";
   const h = herdrBlock(herdr);
   if (h) return h;
-  if (s.unavailable && s.unavailable["session.adopt"] === "no_name") return "herdr lists this agent without a name, and herd types only into agents herdr names.";
   if (!s.adopt_roles || !s.adopt_roles.length) return `Its harness, ${s.harness}, lists no role herd can give it.`;
   return null;
 }

@@ -617,10 +617,10 @@ test("adopting an agent herd did not start in the mock, as herdd answers it", ()
     const CARD = "c_01JFA1B2C3D4E5F6G7H8J9KAD1"; // a shell's: triage as planner of docs-refresh
     const row = (id: string) => r("sessions.list").result.sessions.find((s: any) => s.id === id);
     const all = () => r("cmd.list", { limit: 200 }).result.commands.length;
-    // sessions.list: the roles a live agent herd did not start may take, and no_name while
-    // herdr lists it without a name. A session herd started has neither.
+    // sessions.list: the roles a live agent herd did not start may take, an unnamed one too. A
+    // session herd started has none.
     expect([row(SPIKE).adopt_roles, row(SPIKE).unavailable]).toEqual([["planner", "worker", "desk"], undefined]);
-    expect(row(UNNAMED).unavailable).toEqual({ "session.adopt": "no_name" });
+    expect([row(UNNAMED).adopt_roles, row(UNNAMED).unavailable]).toEqual([["planner", "worker", "desk"], undefined]);
     expect(row(PI).adopt_roles).toEqual(["worker"]);
     expect(row(WORKING).adopt_roles).toBeUndefined();
     // Params: exactly one of session and pane, a role, a planner's plan, a worker's item.
@@ -637,7 +637,6 @@ test("adopting an agent herd did not start in the mock, as herdd answers it", ()
     expect(adopt({ session: "s_01JFA0Q8Z6T0V9W4K3M7N5PZZZ", role: "desk" }).error.code).toBe("not_found");
     expect(adopt({ pane: "w7:p9", role: "desk" }).error.code).toBe("not_found");
     expect(adopt({ session: WORKING, role: "worker", item: "checkout/5" }).error.detail.reason).toBe("state");
-    expect(adopt({ session: UNNAMED, role: "desk" }).error.detail.reason).toBe("no_name");
     expect(adopt({ session: PI, role: "planner", plan: "docs-refresh" }).error).toMatchObject({ code: "refused", detail: { reason: "not_allowed" } });
     expect(adopt({ session: SPIKE, role: "planner", plan: "nope" }).error).toMatchObject({ code: "not_found", detail: { plan: "nope" } });
     expect(adopt({ session: SPIKE, role: "planner", plan: "checkout" }).error.detail.reason).toBe("in_use");
@@ -690,6 +689,11 @@ test("adopting an agent herd did not start in the mock, as herdd answers it", ()
     expect(r("items.get", { item: "checkout/5" }).result.item).toMatchObject({ state: "running", session: PI });
     const st = r("events.read", { since: w0 }).result.events.find((e: any) => e.kind === "item.state");
     expect([st.subject, st.payload]).toEqual([{ session: PI, plan: "checkout", item: "checkout/5" }, { from: "todo", to: "running", why: "worker live" }]);
+    // An agent herdr lists without a name gets the name a start gives the role.
+    expect(r("cmd.submit", { id: cid(), kind: "plan.register", params: { plan: "side", create: true } }).result.command.status).toBe("done");
+    const named = adopt({ session: UNNAMED, role: "planner", plan: "side" }).result.command;
+    expect([named.status, named.result.name]).toEqual(["done", "side-plan"]);
+    expect(row(UNNAMED).name).toBe("side-plan");
   } finally { m.stop(); }
 });
 

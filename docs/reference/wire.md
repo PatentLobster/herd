@@ -327,7 +327,7 @@ A `policy.loosened` with `what: "start"` stores a later start: `detail` is the l
 
 `session.taken_over` says who holds the session now (`by`, `{kind, id}`), the guard mode it had (`from`), the waiting acts herd parked at once (`parked`, command ids) and the `reason` when one was given. `session.handed_back` says who held it (`held_by`) and since when (`since`), the mode it has again (`mode`), the acts herd had parked, which stay dropped (`dropped`), and the `pane.reply` that carries the owner's note (`reply`, null without one).
 
-`session.adopted` says herd adopted an agent it did not start (`session.adopt`, section 8): the row has `role` now, the agent's `name` as herdr lists it, in `pane`, and for a planner its `plan`, for a worker its `plan` and `item`. The session's news starts there.
+`session.adopted` says herd adopted an agent it did not start (`session.adopt`, section 8): the row has `role` now, the agent's `name` as herdr lists it (the one herd gave it when it had none), in `pane`, and for a planner its `plan`, for a worker its `plan` and `item`. The session's news starts there.
 
 `session.judged` is the judge's answer about one stretch of a stuck worker (the `session.idle_stuck` named by `incident`; [profile.md](profile.md) section 6, "The judge"). `verdict` is `done`, `continue`, `needs_user` or `blocked`. Without an answer `verdict` is null and `error` says why: `no_pane` (herd couldn't read the pane, so it didn't ask), `argv0`, `spawn`, `log`, `timeout`, `exit` or `malformed`; `reason` then says more. `ms` is how long the judge took, and `cost_usd` what its program reported the call cost, or null.
 
@@ -722,7 +722,7 @@ A session:
 - `restored`: the pane holds an agent herd did not start, so herd does not read, type into or close it
 - `has_news`: news for the session lies past its cursor; the board offers Wake
 - `focusable`: the owner's `pane.focus` of it would pass now
-- `unavailable`: why an act on the session would be refused now, by kind: `pane.focus` (for example `lifetime`), `pane.reply` and `session.wake` (`no_composer`), `session.restart` (`no_harness_session` or `no_resume`), `session.adopt` (`no_name`, for an agent herdr lists without a name)
+- `unavailable`: why an act on the session would be refused now, by kind: `pane.focus` (for example `lifetime`), `pane.reply` and `session.wake` (`no_composer`), `session.restart` (`no_harness_session` or `no_resume`)
 - `adopt_roles`: for a live agent herd did not start, the roles `session.adopt` may give it: those of `planner`, `worker` and `desk` its harness manifest lists
 - `delivery`: for a live session herd started, how herd's messages reach it now: `hook` while its harness's hooks take them ([harness.md](harness.md) section 5, "Hooks instead of keystrokes"), else `keys`, typed once the pane rests
 - `guard`: the session's guard while it is not `free` (section 8, "Take over and hand back"): `mode` (`guarded` or `held`), `by` (`{kind, id}`, who set it; for `held`, who holds it: the owner, or `herdd` for a session herdr restored outside its sandbox), `since`, and `reason` when the take over gave one. While it is held, `parked` counts the acts herd parked since. A guard herdd cannot read shows as `held`, with `by` and `since` empty.
@@ -1416,20 +1416,22 @@ Who may send it is in section 5: the owner on the web runs it at once; a `local`
 | the plan has no `starting` or `live` planner, the item no `starting` or `live` worker, and there is no other `starting` or `live` desk (a restored one does not count) | `precondition` (`in_use`) |
 | a worker's item is not in a lane that is dim or dark now | `precondition` (`sandbox`), with `next`: `herd spawn <item>` |
 | herdr lists the same kind of agent in the row's pane and terminal now | `precondition` (`state`) |
-| herdr lists the agent with a name | `precondition` (`no_name`) |
-| the role's contract renders, and the profile has `templates/nudges/adopted.txt` | `precondition` (`render`) |
+| the role's contract renders | `precondition` (`render`) |
+| herdr lists the agent with a name, or renames it (below) | `precondition` (`rename`) |
 
-herd finds the agents it types into by their herdr name, so an agent without one can't be adopted; name it in herdr first. A worker in a dim or dark lane runs in herd's sandbox, which an agent herd did not start lacks: `herd spawn` starts one that has it.
+A worker in a dim or dark lane runs in herd's sandbox, which an agent herd did not start lacks: `herd spawn` starts one that has it.
+
+herd finds the agents it types into by their herdr name. An agent herdr lists without one gets the name a start gives the role ([harness.md](harness.md) section 2, "Agent names"), past the names herdr's agents hold now: `{plan}-plan`, `{plan}-{item_key}` or `desk`, with `-2`, `-3` and so on when it is taken. herd asks herdr's `agent.rename` for it, by pane, when the adoption runs: at the owner's submit on the web, or at the approval. A dry run and a stored suggestion rename nothing. herd waits until herdr lists the agent by the new name, then stores the adoption. If herdr refuses the rename, or doesn't list the name within 5 seconds, the adoption fails with `precondition` (`rename`) and nothing is stored; herd asks herdr to take a name it gave back.
 
 Adopting changes the row in one transaction:
 
-- `role` is set, with the plan (planner) or the plan and item (worker). `name` is the agent's name as herdr lists it now; herd never renames the agent in herdr.
+- `role` is set, with the plan (planner) or the plan and item (worker). `name` is the agent's name as herdr lists it now, or the one herd gave it.
 - `perm` stays unknown, and `contract_via` is `first_prompt`. herd gave the agent no flags: no hooks, no contract flag, no sandbox. A later `session.restart` starts it again with herd's argv, which needs `harness_session`; herd takes it from herdr when herdr reports one.
 - A binding herd counted as restored becomes herd's own, with a new `session.bound` for the same pane and terminal, so herd reads, types into and closes the pane from now on.
 - A planner becomes its plan's planner (`plan.registered`). A worker's `todo` item goes to `running` (`item.state`, why `worker live`).
 - `session.adopted` is appended, and the session's news starts at it. An adoption the owner did not file on the web raises a `notice.raised` of kind `loosened`.
 
-Then herd writes the role's contract where a start writes it, so `herd contract` prints it, and files the profile's `nudges/adopted.txt` as a `pane.reply` of the owner's on the web. herd types it through the typing gate once the pane rests and its composer is empty. The result is `{session, role, name, plan, item, reply}`, `reply` being that `pane.reply`'s id. When the contract can't be written, herd types nothing and `result.contract_error` says why; when the reply can't be stored, `result.reply_error` does.
+Then herd writes the role's contract where a start writes it, so `herd contract` prints it, and files the profile's `nudges/adopted.txt` as a `pane.reply` of the owner's on the web. Without that file, or with an empty one, herd files its built-in line, the example profile's: ``Run `herd contract` and follow it.`` herd types it through the typing gate once the pane rests and its composer is empty. The result is `{session, role, name, plan, item, reply}`, `reply` being that `pane.reply`'s id. When the contract can't be written, herd types nothing and `result.contract_error` says why; when the reply can't be stored, `result.reply_error` does.
 
 ## 9. Spool
 

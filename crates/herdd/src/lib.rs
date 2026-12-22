@@ -340,6 +340,9 @@ pub struct PaneAgent {
 /// The future of [`ObserverPort::peek`].
 pub type PeekFuture = Pin<Box<dyn Future<Output = Option<String>> + Send>>;
 
+/// The future of [`ObserverPort::rename_agent`].
+pub type RenameFuture = Pin<Box<dyn Future<Output = Result<(), String>> + Send>>;
+
 /// herdd's view of observation.
 pub trait ObserverPort: Send + Sync {
     /// The connection state.
@@ -354,6 +357,17 @@ pub trait ObserverPort: Send + Sync {
     fn pane_agent(&self, pane: &str, terminal: &str) -> Option<PaneAgent> {
         let _ = (pane, terminal);
         None
+    }
+    /// The names of the agents the last poll lists.
+    fn agent_names(&self) -> BTreeSet<String> {
+        BTreeSet::new()
+    }
+    /// herdr's `agent.rename` of the agent in `pane`: to `name`, or with None to no name.
+    /// herdd asks only to adopt an agent herdr lists without a name (wire.md section 8,
+    /// `session.adopt`). An error says why herdr did not rename it.
+    fn rename_agent(&self, pane: &str, name: Option<&str>) -> RenameFuture {
+        let _ = (pane, name);
+        Box::pin(async { Err("this herd renames no agents".to_string()) })
     }
     /// The geometry of the last snapshot, while connected (`layout.get`). It comes from the
     /// snapshot the observer reads anyway, never from `pane.layout`.

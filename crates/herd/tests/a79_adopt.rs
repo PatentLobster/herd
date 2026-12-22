@@ -1,14 +1,16 @@
 //! Adopting an agent herd did not start (wire.md section 8, `session.adopt`). On the fake
 //! herdr with herdd in process: the owner runs Claude Code, Codex and an unnamed Claude in
-//! panes of their own. One of them runs `herd register demo` from its pane: the
-//! registration is done, and its adoption as the plan's planner waits for the owner (exit 8).
-//! Approved with confirm, the same row is herd's planner of `demo` in place: `herd whoami`
-//! there says so, `herd contract` prints its contract, and herd types the profile's adopted
-//! line once the composer is empty. The owner adopts a worker on the web directly, which
-//! runs its item. Refused: a worker for an item in a dark lane (`sandbox`), a second
-//! planner while one is live (`in_use`), Codex as a planner (its manifest lacks the role),
-//! an agent herdr lists without a name (`no_name`), a row that is herd's already, and any
-//! adoption a session herd runs asks for.
+//! panes of their own, under a profile without `nudges/adopted.txt`. One of them runs `herd
+//! register demo` from its pane: the registration is done, and its adoption as the plan's
+//! planner waits for the owner (exit 8). Approved with confirm, the same row is herd's
+//! planner of `demo` in place: `herd whoami` there says so, `herd contract` prints its
+//! contract, and herd types its built-in adopted line once the composer is empty. The owner
+//! adopts a worker on the web directly, which runs its item, and the unnamed Claude as the
+//! desk: herdr renames it `desk-2`, since another agent holds `desk`, and the line reaches it
+//! by that name. A rename herdr refuses fails the adoption, and nothing is stored. Refused: a
+//! worker for an item in a dark lane (`sandbox`), a second planner while one is live
+//! (`in_use`), Codex as a planner (its manifest lacks the role), a row that is herd's already,
+//! and any adoption a session herd runs asks for.
 
 mod common;
 
@@ -33,9 +35,12 @@ max_hours = 2
 
 async fn started() -> Rig {
     let mut r = Rig::prepared().await;
-    let pfile = r.home.home.profile_dir().join("policy.toml");
+    let dir = r.home.home.profile_dir();
+    let pfile = dir.join("policy.toml");
     let text = std::fs::read_to_string(&pfile).unwrap();
     std::fs::write(&pfile, format!("{text}\n{LANES}")).unwrap();
+    // A profile from before adoption has no line of its own: herd types the built-in one.
+    std::fs::remove_file(dir.join("templates/nudges/adopted.txt")).unwrap();
     r.start().await;
     r.ack_all().await;
     r.wait_connected().await;
@@ -133,13 +138,14 @@ async fn a79_the_owner_adopts_agents_herd_did_not_start_in_place() {
     let other = owners_agent(&r, &ws, "claude", Some("other"), &idle_screen());
     let cx = owners_agent(&r, &ws, "codex", Some("cx"), "");
     let anon = owners_agent(&r, &ws, "claude", None, &idle_screen());
+    let desk = owners_agent(&r, &ws, "codex", Some("desk"), "");
     let row = row_in(&r, &triage).await;
-    for p in [&spike, &other, &cx, &anon] {
+    for p in [&spike, &other, &cx, &anon, &desk] {
         assert_eq!(row_in(&r, p).await.role, None);
     }
     assert_eq!(row.role, None, "{row:?}");
 
-    // The board's rows: what each may be adopted as, and why an unnamed one may not.
+    // The board's rows: what each may be adopted as. An unnamed one too: herd names it.
     let list = r.rpc("sessions.list", json!({})).await;
     let shown = |pane: &str| -> Value {
         list["result"]["sessions"]
@@ -155,8 +161,13 @@ async fn a79_the_owner_adopts_agents_herd_did_not_start_in_place() {
         json!(["planner", "worker", "desk"])
     );
     assert_eq!(shown(&cx)["adopt_roles"], json!(["worker"]));
-    assert_eq!(shown(&anon)["unavailable"]["session.adopt"], "no_name");
-    assert!(shown(&triage)["unavailable"].get("session.adopt").is_none());
+    assert_eq!(
+        shown(&anon)["adopt_roles"],
+        json!(["planner", "worker", "desk"])
+    );
+    for p in [&triage, &anon] {
+        assert!(shown(p)["unavailable"].get("session.adopt").is_none());
+    }
 
     // The agent registers the plan from its own pane: the registration is done, and its
     // adoption as the plan's planner waits for the owner.
@@ -252,7 +263,7 @@ async fn a79_the_owner_adopts_agents_herd_did_not_start_in_place() {
     })
     .await;
 
-    // Refused: a second planner while one is live, Codex as a planner, an unnamed agent.
+    // Refused: a second planner while one is live, Codex as a planner.
     let v = adopt(
         &mut r,
         "c_a79adopt0000000000001",
@@ -267,13 +278,62 @@ async fn a79_the_owner_adopts_agents_herd_did_not_start_in_place() {
     )
     .await;
     assert_eq!(refusal(&v), ("refused", "not_allowed"), "{v}");
+
+    // An unnamed agent gets the desk's name first. When herdr refuses the rename, the
+    // adoption fails and nothing is stored.
+    r.fake.script(
+        "agent.rename",
+        herdr_client::fake::Reply::error("agent_name_taken", "agent name desk-2 is in use"),
+    );
     let v = adopt(
         &mut r,
         "c_a79adopt0000000000003",
         json!({"pane": anon, "role": "desk"}),
     )
     .await;
-    assert_eq!(refusal(&v), ("precondition", "no_name"), "{v}");
+    assert_eq!(refusal(&v), ("precondition", "rename"), "{v}");
+    let anon_row = row_in(&r, &anon).await;
+    assert_eq!(anon_row.role, None);
+    assert_eq!(count(&r, "session.adopted").await, 1);
+    let herdr = r.fake.client();
+    assert_eq!(herdr.agent_get(&anon).await.unwrap().name, None);
+
+    // Adopted, it is renamed `desk-2`, since the owner's Codex holds `desk`, and the line
+    // reaches it by that name.
+    let v = adopt(
+        &mut r,
+        "c_a79adopt0000000000008",
+        json!({"pane": anon, "role": "desk"}),
+    )
+    .await;
+    let c = &v["result"]["command"];
+    assert_eq!(c["status"], "done", "{v}");
+    assert_eq!(c["result"]["name"], "desk-2", "{v}");
+    let renames: Vec<Value> = r
+        .requests("agent.rename")
+        .into_iter()
+        .map(|q| q.params)
+        .collect();
+    assert_eq!(
+        renames,
+        vec![
+            json!({"target": anon, "name": "desk-2"}),
+            json!({"target": anon, "name": "desk-2"}),
+        ]
+    );
+    assert_eq!(
+        herdr.agent_get("desk-2").await.unwrap().pane_id,
+        anon.as_str()
+    );
+    let s = r.session(&anon_row.id).await;
+    assert_eq!(
+        (s.role.as_deref(), s.name.as_deref(), s.state.as_str()),
+        (Some("desk"), Some("desk-2"), "live")
+    );
+    r.until("the desk's line typed", T, || async {
+        lines_typed(&r, "desk-2") == 1
+    })
+    .await;
 
     // A worker for an item in a dark lane would run outside the sandbox the lane gives.
     let until = format_ms(r.clock.advance(0) + HOUR);
@@ -353,6 +413,6 @@ async fn a79_the_owner_adopts_agents_herd_did_not_start_in_place() {
     let out = r.herd(None, None, &["adopt", "--desk"]).await;
     assert_eq!(out.code, 2, "{out:?}");
     assert_eq!(r.session(&row_in(&r, &other).await.id).await.role, None);
-    assert_eq!(count(&r, "session.adopted").await, 2);
+    assert_eq!(count(&r, "session.adopted").await, 3);
     r.shutdown().await;
 }

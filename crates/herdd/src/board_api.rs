@@ -165,10 +165,8 @@ pub(crate) async fn sessions_list(
                     w.unavailable.insert("pane.focus".into(), why.clone());
                 }
             }
-            // A live agent herd did not start: what `session.adopt` may make it, and
-            // `no_name` while herdr lists it without a name (herd types only into agents
-            // it finds by name).
-            if let (None, SessionState::Live, Some(pane), Some(terminal)) =
+            // A live agent herd did not start: what `session.adopt` may make it.
+            if let (None, SessionState::Live, Some(_), Some(_)) =
                 (&s.role, s.state, &s.pane_id, &s.terminal_id)
             {
                 let roles = [Role::Planner, Role::Worker, Role::Desk];
@@ -180,15 +178,6 @@ pub(crate) async fn sessions_list(
                         .map(|r| r.as_str().to_string())
                         .collect(),
                 );
-                let agent = shared.observer().and_then(|o| o.pane_agent(pane, terminal));
-                let name = match agent {
-                    Some(a) => a.name,
-                    None => s.name.clone(),
-                };
-                if name.is_none() {
-                    w.unavailable
-                        .insert(CommandKind::SessionAdopt.as_str().into(), "no_name".into());
-                }
             }
             w
         })

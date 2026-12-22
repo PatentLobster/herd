@@ -321,8 +321,11 @@ it.`` into the pane when its composer is empty. From then on it is herd's planne
 in that pane says so, and its news, wakes, nudges, take over and close work as for a planner
 herd started.
 
-Some agents can't be adopted. herdr has to list the agent with a name, since herd finds the
-agents it types into by name. The harness has to take the role: Codex, Pi and Cursor can't be
+herd finds the agents it types into by their herdr name. An agent you started without one gets
+the name herd would give that role, such as `demo-plan`, through herdr, when the adoption runs.
+If another agent holds that name, it gets `demo-plan-2`.
+
+Some agents can't be adopted. The harness has to take the role: Codex, Pi and Cursor can't be
 planners or desks. A plan with a live planner, an item with a live worker, and a second desk are
 refused. So is a worker for an item in a dim or dark lane: such a worker runs in herd's sandbox,
 so `herd spawn` the item instead. What an adopted agent lacks until you restart it is in

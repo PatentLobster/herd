@@ -463,14 +463,14 @@ async function main() {
     pass("a review-cap notice starts a reviewer at its head (review.start), a thin-issue notice links the issue and the Start form, and a supervisor's herd spawn line the Start form too");
 
     // Adopt: an agent herd did not start becomes herd's planner where it runs; one herdr lists
-    // without a name cannot be adopted; a shell's adoption waits on Home for a second step.
+    // without a name can be adopted too; a shell's adoption waits on Home for a second step.
     const SPIKE = "s_01JFA0Q8Z6T0V9W4K3M7N5PAD1", TRIAGE = "s_01JFA0Q8Z6T0V9W4K3M7N5PAD2";
     const adoptBtn = "[...document.querySelectorAll('.panel .acts .btn')].find(b => b.textContent === 'Adopt…')";
     const pick = (name: string) => until(`the tile ${name}`, async () => js<boolean>(`(() => { const t = [...document.querySelectorAll('.tile')].find(t => t.querySelector('.nm b') && t.querySelector('.nm b').textContent === ${JSON.stringify(name)}); if (!t) return false; t.scrollIntoView({ block: 'center' }); t.click(); return true; })()`));
     await go("#floor");
     await pick("scratch");
-    const unnamed = await until("the unnamed agent's Adopt… off", async () => js<any>(`(() => { const b = ${adoptBtn}; return b && document.querySelector('.panel h2').textContent === 'scratch' && { off: b.disabled, why: b.title }; })()`));
-    if (!unnamed.off || !/without a name/.test(unnamed.why)) fail("the unnamed agent's Adopt…: " + JSON.stringify(unnamed));
+    const unnamed = await until("the unnamed agent's Adopt…", async () => js<any>(`(() => { const b = ${adoptBtn}; return b && document.querySelector('.panel h2').textContent === 'scratch' && { off: b.disabled, why: b.title }; })()`));
+    if (unnamed.off) fail("the unnamed agent's Adopt…: " + JSON.stringify(unnamed));
     await pick("spike");
     await until("spike's panel", async () => js<boolean>(`document.querySelector('.panel h2').textContent === 'spike' && /unless you adopt it/.test(document.querySelector('.panel').textContent) && !!${adoptBtn} && !${adoptBtn}.disabled`));
     await click(".panel .acts .btn", "Adopt…");
@@ -484,7 +484,7 @@ async function main() {
     if (ad.status !== "done" || ad.actor.kind !== "owner") fail("the adoption: " + JSON.stringify(ad));
     await until("spike is herd's planner", async () => js<boolean>(`/planner/.test(document.querySelector('.panel .sub').textContent) && !${adoptBtn}`));
     await sent("pane.reply", c => c.params.session === SPIKE && c.params.text === "Run `herd contract` and follow it.");
-    pass("Adopt… makes spike herd's planner of ops-chores in place (session.adopt, a role then a plan with no live planner) and herd types the contract line; an agent herdr lists without a name has Adopt… off with the reason");
+    pass("Adopt… makes spike herd's planner of ops-chores in place (session.adopt, a role then a plan with no live planner) and herd types the contract line; an agent herdr lists without a name has Adopt… too");
     await go("#home");
     const rowOf = "[...document.querySelectorAll('#inbox .ib')].find(r => /Adopt triage as planner of docs-refresh/.test(r.textContent))";
     const adoptCard = await until("triage's card on Home", async () => js<string>(`(() => { const r = ${rowOf}; return r && r.innerText; })()`));

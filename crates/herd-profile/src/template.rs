@@ -1026,7 +1026,6 @@ pub const REQUIRED: &[&str] = &[
     "nudges/comments.txt",
     "nudges/continue.txt",
     "nudges/report.txt",
-    "nudges/adopted.txt",
     "prompts/worker.md",
     "prompts/planner.md",
     "prompts/reviewer.md",

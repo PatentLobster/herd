@@ -399,12 +399,8 @@ export function createMock(opts: MockOptions = {}) {
     // herdd's act check for the owner's pane.focus: every live row, herd's own or not.
     if (s.state === "live") o.focusable = st.herdr === "connected";
     const un: Record<string, string> = { ...s.unavailable };
-    // A live agent herd did not start: the roles it may be adopted as, and no_name while
-    // herdr lists it without a name (herd types only into agents it can name).
-    if (s.state === "live" && s.role == null && !s.restored) {
-      o.adopt_roles = [...(ADOPT_ROLES[s.harness] || [])];
-      if (!s.name) un["session.adopt"] = "no_name";
-    }
+    // A live agent herd did not start: the roles it may be adopted as.
+    if (s.state === "live" && s.role == null && !s.restored) o.adopt_roles = [...(ADOPT_ROLES[s.harness] || [])];
     if (Object.keys(un).length) o.unavailable = un;
     if (s.guard) o.guard = guardWire(s);
     if (s.judged) o.judged = clone(s.judged);
@@ -1804,7 +1800,6 @@ export function createMock(opts: MockOptions = {}) {
     const nm = s.name || s.id;
     if (s.role) throw E("precondition", `${nm} is herd's ${s.role} already`, { reason: "state" });
     if (s.state !== "live" || !s.pane) throw E("precondition", `${nm} is ${s.state}, not live in a pane`, { reason: "state" });
-    if (!s.name) throw E("precondition", `herdr lists the agent in pane ${s.pane} without a name: herd types only into agents it can name`, { reason: "no_name" });
     if (!(ADOPT_ROLES[s.harness] || []).includes(p.role)) throw E("refused", `a ${s.harness} agent cannot be herd's ${p.role}: its manifest does not list the role`, { reason: "not_allowed" });
     const liveRow = (x: Sess) => x.state === "starting" || x.state === "live";
     if (p.role === "planner") {
@@ -1826,14 +1821,26 @@ export function createMock(opts: MockOptions = {}) {
       if (desk) throw E("precondition", `the desk is live already: ${desk.name || desk.id}`, { reason: "in_use" });
     }
   }
-  /** What an adoption does: the row gets its role, the plan its planner or the item its
-   * worker, a notice unless the owner did it on the web, and herd types the contract line as
-   * the owner's pane.reply once the pane rests. */
+  /** The name a start gives the role (harness.md section 2), past the names live agents hold:
+   * what herdr renames an agent it lists without a name to, when herd adopts it. */
+  function roleName(role: string, plan: string | null, item: string | null): string {
+    const raw = role === "planner" ? `${plan}-plan` : role === "worker" ? `${plan}-${String(item).split("/")[1]}` : "desk";
+    let base = raw.toLowerCase().replace(/[^a-z0-9_-]/g, "-");
+    if (!/^[a-z]/.test(base)) base = "h" + base;
+    const held = new Set([...st.sessions.values()].filter(x => x.state === "live" && x.name).map(x => x.name));
+    let name = base.slice(0, 32);
+    for (let n = 2; held.has(name); n++) name = base.slice(0, 32 - `-${n}`.length) + `-${n}`;
+    return name;
+  }
+  /** What an adoption does: an unnamed agent gets the role's name, the row its role, the plan
+   * its planner or the item its worker, a notice unless the owner did it on the web, and herd
+   * types the contract line as the owner's pane.reply once the pane rests. */
   function adoptRun(c: Cmd, s: Sess) {
     const p = c.params;
     const role = String(p.role);
     const item: string | null = role === "worker" ? String(p.item) : null;
     const plan: string | null = role === "planner" ? String(p.plan) : item ? st.items.get(item)!.plan : null;
+    if (!s.name) s.name = roleName(role, plan, item);
     s.role = role; s.plan = plan; s.item = item;
     s.contract_via = "first_prompt"; s.perm = null; s.restored = false;
     const subject: Json = { session: s.id };
@@ -2765,7 +2772,7 @@ export function createMock(opts: MockOptions = {}) {
   }
 
   /** Agents herd did not start, to adopt: the claude agent in the 2 × 2 tab, which herdr lists
-   * without a name (so it cannot be adopted), and two named ones in a tab of their own. A
+   * without a name (herd names it when it adopts it), and two named ones in a tab of their own. A
    * shell asked to adopt triage as the planner of docs-refresh: its card waits on Home. */
   function addAdoptable() {
     const ws = st.layout.find(w => w.label === "Personal")!;
